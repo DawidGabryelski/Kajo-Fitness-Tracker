@@ -1,0 +1,181 @@
+table daty
+	lineageTag: 6a6305b7-ba7c-4bab-a556-529e453b76a9
+	dataCategory: Time
+
+	measure _ShowValueForDates =
+			
+			VAR __LastDateWithData =
+			    CALCULATE (
+			        MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] ),
+			        REMOVEFILTERS ()
+			    )
+			VAR __FirstDateVisible =
+			    MIN ( 'daty'[Date] )
+			VAR __Result =
+			    __FirstDateVisible <= __LastDateWithData
+			RETURN
+			    __Result
+		isHidden
+		displayFolder: Hidden Time Intelligence
+		lineageTag: 9dbe4267-5073-4e84-a405-d9b2ffe1618e
+
+		annotation SQLBI_Template = TimeIntelligence
+
+		annotation SQLBI_TimeIntelligence = Standard
+
+		annotation SQLBI_CalendarType = Calendar
+
+	column Date
+		isKey
+		formatString: dd.mm.yyyy
+		lineageTag: d86972aa-f450-44bf-81d6-6458b21a3e43
+		dataCategory: PaddedDateTableDates
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Date]
+
+		annotation SQLBI_AttributeTypes = Date
+
+	column Year
+		formatString: 0
+		lineageTag: db3ee3bf-b24d-4a14-a086-718923edc1fd
+		dataCategory: Years
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Year]
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Quarter Number'
+		isHidden
+		formatString: 0
+		lineageTag: 42808e73-7cc7-4282-be92-bd9c5a84cb1e
+		dataCategory: Quarters
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Year Quarter Number]
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Quarter'
+		lineageTag: ab0e5aaa-a837-4d6b-839c-fece87ab7a0d
+		dataCategory: Quarters
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Year Quarter]
+		sortByColumn: 'Year Quarter Number'
+
+	column Quarter
+		lineageTag: 97cdf3f3-92a1-49fb-8b3d-9a3b1a023b7e
+		dataCategory: QuarterOfYear
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Quarter]
+
+	column 'Year Month'
+		lineageTag: fd0305e8-3fda-45f5-a82b-b6036f98c59d
+		dataCategory: Months
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Year Month]
+		sortByColumn: 'Year Month Number'
+
+	column 'Year Month Number'
+		isHidden
+		formatString: 0
+		lineageTag: 2477d807-cf9d-40c1-8b6c-6153247bdbb6
+		dataCategory: Months
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Year Month Number]
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		lineageTag: 808fce86-a1b0-4251-8ec7-0fb8d4c1b76c
+		dataCategory: MonthOfYear
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Month]
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		isHidden
+		formatString: 0
+		lineageTag: e19aeb57-61f9-4c7f-b511-725602deee27
+		dataCategory: MonthOfYear
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Month Number]
+
+		annotation SummarizationSetBy = User
+
+	column 'Day of Week Number'
+		isHidden
+		formatString: 0
+		lineageTag: 66073414-ef93-4368-a890-d509f96f207b
+		dataCategory: DayOfWeek
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Day of Week Number]
+
+		annotation SQLBI_AttributeTypes = DayOfWeek
+
+		annotation SQLBI_FilterSafe = True
+
+		annotation SummarizationSetBy = User
+
+	column 'Day of Week'
+		lineageTag: 9b60e861-babd-4e07-8357-54413c585464
+		dataCategory: DayOfWeek
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Day of Week]
+		sortByColumn: 'Day of Week Number'
+
+		annotation SQLBI_FilterSafe = True
+
+	column DateWithTransactions
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 09a4c811-c344-4062-8a0b-e6e25bd22441
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[DateWithTransactions]
+
+		annotation SQLBI_AttributeTypes = DateDuration
+
+	column 'Week Number'
+		formatString: 0
+		lineageTag: f1c2582b-67fb-4b55-9db2-002a79a57440
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DateAutoTemplate[Week Number]
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Calendar
+		lineageTag: 064031bc-acee-4852-824e-f74fab377a1e
+
+		level Year
+			lineageTag: e70cd708-1426-435f-bb07-12bbcb55d1e3
+			column: Year
+
+		level Month
+			lineageTag: ad1dd858-f133-420f-878f-46f779ff90bc
+			column: 'Year Month'
+
+		level Date
+			lineageTag: f67e5349-7831-4bfb-9e79-a652f237c3ed
+			column: Date
+
+	partition daty = calculated
+		mode: import
+		source = DateAutoTemplate
+
+	annotation SQLBI_Template = Dates
+
+	annotation SQLBI_TemplateTable = Date
+
+	annotation SQLBI_CalendarType = Calendar
+

@@ -1,0 +1,17 @@
+EVALUATE
+VAR dzis = TODAY()
+VAR deadlift = 
+FILTER(
+    sztanga,
+    sztanga[Ćwiczenie] = "Bar sumo deadlift" &&
+    sztanga[Dzień] >= dzis - 30 &&
+    sztanga[Dzień] <= dzis
+)
+
+VAR RMm = 
+ADDCOLUMNS(
+	deadlift,
+	"RM", sztanga[Waga (kg)] * (1 + DIVIDE(sztanga[Powtórzenia],30)
+	))
+RETURN
+{MAXX(RMm,[RM])}

@@ -1,0 +1,215 @@
+table DateAutoTemplate
+	isHidden
+	lineageTag: fbd54627-fa9f-47c8-a122-6fcfe89959c8
+	dataCategory: Time
+
+	column Date
+		isHidden
+		isKey
+		formatString: dd.mm.yyyy
+		lineageTag: e5d247f0-e579-49f6-a23d-253bca96bacc
+		dataCategory: PaddedDateTableDates
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SQLBI_AttributeTypes = Date
+
+	column Year
+		isHidden
+		formatString: 0
+		lineageTag: 352201a2-e5b8-45f4-9a92-5c9f0ece8083
+		dataCategory: Years
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter Number'
+		isHidden
+		formatString: 0
+		lineageTag: 6723bcd1-1b09-4d75-adc4-52dae7a0fd62
+		dataCategory: Quarters
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year Quarter Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter'
+		isHidden
+		lineageTag: 2082ca0b-6d99-4e90-8295-2fd80d429af1
+		dataCategory: Quarters
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter]
+		sortByColumn: 'Year Quarter Number'
+
+	column Quarter
+		isHidden
+		lineageTag: 54c7eb18-2970-4626-8f1b-0cca0df954bc
+		dataCategory: QuarterOfYear
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column 'Year Month'
+		isHidden
+		lineageTag: 05d90400-2489-4f6d-82f7-eeaefbe8d661
+		dataCategory: Months
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: 'Year Month Number'
+
+	column 'Year Month Number'
+		isHidden
+		formatString: 0
+		lineageTag: faf7a987-5d2f-4d1d-a9af-0953033d960b
+		dataCategory: Months
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		isHidden
+		lineageTag: 795c68d2-4877-4f98-b2cd-5cf5dac1f374
+		dataCategory: MonthOfYear
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		isHidden
+		formatString: 0
+		lineageTag: 2c3d95d6-fcb1-4074-a981-01e7d1979fe3
+		dataCategory: MonthOfYear
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week Number'
+		isHidden
+		formatString: 0
+		lineageTag: d1c92b3a-a1cf-4a6e-be4f-5bc24664870b
+		dataCategory: DayOfWeek
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Day of Week Number]
+
+		annotation SQLBI_AttributeTypes = DayOfWeek
+
+		annotation SQLBI_FilterSafe = True
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week'
+		isHidden
+		lineageTag: 8a97f2e4-105e-4e05-af65-8940e17b230f
+		dataCategory: DayOfWeek
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day of Week]
+		sortByColumn: 'Day of Week Number'
+
+		annotation SQLBI_FilterSafe = True
+
+	column DateWithTransactions
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fedf6a24-629c-41de-9c5c-b676be5bab2c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DateWithTransactions]
+
+		annotation SQLBI_AttributeTypes = DateDuration
+
+	column 'Week Number'
+		isHidden
+		formatString: 0
+		lineageTag: eee08bda-bc16-45ce-9411-4e7a1bba4999
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Week Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Calendar
+		isHidden
+		lineageTag: 8a0a556a-4b5e-4d85-a14c-2e19dbedc1f0
+
+		level Year
+			lineageTag: f4ee101e-e30f-4cdd-8636-8de0ecae7bc4
+			column: Year
+
+		level Month
+			lineageTag: 2a13da6f-9a06-4ca7-8c8c-18da08a54174
+			column: 'Year Month'
+
+		level Date
+			lineageTag: 5aec7bbd-370b-474c-9fbd-c03b6b4a1775
+			column: Date
+
+	partition DateAutoTemplate = calculated
+		mode: import
+		source = ```
+				
+				--  
+				--     Configuration
+				--  
+				VAR __FirstDayOfWeek = 1
+				----------------------------------------
+				VAR __WeekDayCalculationType = IF ( __FirstDayOfWeek = 0, 7, __FirstDayOfWeek ) + 10
+				VAR __Calendar = 
+				    VAR __FirstYear = YEAR ( MINX ( { MIN ( 'bieżnia'[Dzień] ), MIN ( 'sztanga'[Dzień] ), MIN ( 'male cwiczenia'[Dzień] ), MIN ( 'waga'[Dzień] ), MIN ( 'ogolne'[Dzień] ), MIN ( 'tabela aktywności'[Dzień] ) }, ''[Value] ) )
+				    VAR __LastYear =  YEAR ( MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] ) )
+				    RETURN CALENDAR (
+				        DATE ( __FirstYear, 1, 1 ),
+				        DATE ( __LastYear, 12, 31 )
+				    )
+				VAR __Step3 = 
+				    GENERATE (
+				        __Calendar,
+				        VAR __IsStandardLocale = IF ( FORMAT( DATE( 2000, 1, 1 ), "oooo" ) = "oooo", TRUE, FALSE )
+				        VAR __MonthFormatString = IF( __IsStandardLocale, "mmm", "ooo" )
+				        VAR __DayFormatString = IF( __IsStandardLocale, "ddd", "aaa" )
+				        VAR __LastTransactionDate = MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] )
+				        VAR __Date = [Date]
+				        VAR __YearNumber = YEAR ( __Date )
+				        VAR __QuarterNumber = QUARTER ( __Date )
+				        VAR __YearQuarterNumber = CONVERT ( __YearNumber * 4 + __QuarterNumber - 1, INTEGER )
+				        VAR __MonthNumber = MONTH ( __Date )
+				        VAR __WeekDayNumber = WEEKDAY ( __Date, __WeekDayCalculationType )
+				        VAR __WeekNumber = WEEKNUM(__Date)
+				        VAR __WeekDay = FORMAT ( __Date, __DayFormatString )
+				        RETURN ROW ( 
+				            "Year", __YearNumber,
+				            "Year Quarter Number", __YearQuarterNumber,
+				            "Year Quarter", FORMAT ( __QuarterNumber, "\Q0" ) & "-" & FORMAT ( __YearNumber, "0000" ),
+				            "Quarter", FORMAT( __QuarterNumber, "\Q0" ),
+				            "Year Month", FORMAT ( __Date, __MonthFormatString & " yyyy" ),
+				            "Year Month Number", __YearNumber * 12 + __MonthNumber - 1,
+				            "Month", FORMAT ( __Date, __MonthFormatString ),
+				            "Month Number", __MonthNumber,
+				            "Week Number", __WeekNumber,
+				            "Day of Week Number", __WeekDayNumber,
+				            "Day of Week", __WeekDay,
+				            "DateWithTransactions", __Date <= __LastTransactionDate 
+				        )
+				    )
+				RETURN
+				    __Step3
+				```
+
+	annotation SQLBI_Template = Dates
+
+	annotation SQLBI_TemplateTable = DateAutoTemplate
+
+	annotation SQLBI_CalendarType = Calendar
+

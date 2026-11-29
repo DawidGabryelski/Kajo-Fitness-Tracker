@@ -1,0 +1,79 @@
+table SIŁOWE
+	lineageTag: 60d3b046-1503-4504-8acb-1853af2261bb
+
+	column Dzień
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ec718686-d723-476f-99b2-41f82747f091
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ćwiczenie
+		dataType: string
+		lineageTag: 410ba6b9-e1cd-41b0-8f85-905e25ab5916
+		summarizeBy: none
+		sourceColumn: Ćwiczenie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Powtórzenia
+		dataType: double
+		formatString: 0
+		lineageTag: dcd323c7-23e0-4247-a2bb-9b151f3ee09d
+		summarizeBy: none
+		sourceColumn: Powtórzenia
+
+		annotation SummarizationSetBy = User
+
+	column Serie
+		dataType: int64
+		formatString: 0
+		lineageTag: c3b416de-3126-4bd9-90ed-99e682356065
+		summarizeBy: none
+		sourceColumn: Serie
+
+		annotation SummarizationSetBy = User
+
+	column 'Waga (kg)'
+		dataType: double
+		formatString: 0
+		lineageTag: 5b79807e-bdcd-45ce-9929-dba362b44755
+		summarizeBy: none
+		sourceColumn: Waga (kg)
+
+		annotation SummarizationSetBy = User
+
+	column Rodzaj
+		dataType: string
+		lineageTag: 455b6d13-93d6-47b6-8b7e-f5b0abff97f5
+		summarizeBy: none
+		sourceColumn: Rodzaj
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tonaż = 'SIŁOWE'[Powtórzenia] * 'SIŁOWE'[Serie] * 'SIŁOWE'[Waga (kg)]
+		lineageTag: 6bd972a4-195a-4f20-981b-e91c97aee2c6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition SIŁOWE = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = sztanga,
+				  #"Wybierz kolumny" = Table.SelectColumns(Źródło, {"Dzień", "Ćwiczenie", "Powtórzenia", "Serie", "Waga (kg)"}),
+				  #"Literał wstawienia" = Table.AddColumn(#"Wybierz kolumny", "Rodzaj", each "Sztanga", type text),
+				  #"Dołączone zapytanie" = Table.Combine({#"Literał wstawienia", #"SIŁOWE/2"})
+				in
+				  #"Dołączone zapytanie"
+
+	annotation PBI_ResultType = Table
+

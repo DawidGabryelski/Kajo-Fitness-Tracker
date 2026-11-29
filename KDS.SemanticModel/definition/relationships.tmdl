@@ -1,0 +1,28 @@
+relationship f5e16706-341f-c71d-5f13-287be583c70f
+	fromColumn: ogolne.Dzień
+	toColumn: daty.Date
+
+relationship 712b972a-f086-d305-7839-f6731a79e58d
+	fromColumn: sztanga.Dzień
+	toColumn: daty.Date
+
+relationship dd609d94-39e5-9c88-83e3-7bc1e3ada578
+	fromColumn: 'male cwiczenia'.Dzień
+	toColumn: daty.Date
+
+relationship 461b51df-ab95-cf31-c409-cbdced95b6b9
+	fromColumn: bieżnia.Dzień
+	toColumn: daty.Date
+
+relationship 49e54c85-7e76-a2a3-1d5f-e57146e75534
+	fromColumn: waga.Dzień
+	toColumn: daty.Date
+
+relationship f6a2144a-98da-ee06-863d-3d89be748ce6
+	fromColumn: 'tabela aktywności'.Dzień
+	toColumn: daty.Date
+
+relationship 258ba5e9-298a-96bc-0d14-8971ae96cd61
+	fromColumn: SIŁOWE.Dzień
+	toColumn: daty.Date
+

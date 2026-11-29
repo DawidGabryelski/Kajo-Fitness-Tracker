@@ -1,0 +1,26 @@
+EVALUATE
+VAR Months =
+    DISTINCT (
+        SELECTCOLUMNS (
+            'tabela aktywności',
+            "@Miesiąc", DATE ( YEAR ( 'tabela aktywności'[Dzień] ), MONTH ( 'tabela aktywności'[Dzień] ), 1 )
+        )
+    )
+VAR LiczbaTreningow = 
+ADDCOLUMNS (
+    Months,
+    "Aktywność",
+        VAR m = [@Miesiąc]
+        RETURN
+            CALCULATE (
+                COUNTROWS ( 'tabela aktywności' ),
+                'tabela aktywności'[Dzień] >= m,
+                'tabela aktywności'[Dzień] < EDATE ( m, 1 )
+            )
+)
+RETURN
+ADDCOLUMNS(
+	LiczbaTreningow,
+	"Średnia",
+	AVERAGEX(LiczbaTreningow, [Aktywność])
+)

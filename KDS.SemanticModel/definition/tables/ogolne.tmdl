@@ -1,0 +1,53 @@
+table ogolne
+	lineageTag: df58cfdb-fceb-449c-a37c-1bc9befbfbac
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 46d9e589-c29f-439b-98fe-2d344e7b91dc
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Rodzaj Ćwiczenia'
+		dataType: string
+		lineageTag: 13187894-4b8f-4b2a-aa9c-dd833002298e
+		summarizeBy: none
+		sourceColumn: Rodzaj Ćwiczenia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Minuty
+		dataType: int64
+		formatString: 0
+		lineageTag: c2ae9adc-c21c-4022-8ab2-661a0985fb86
+		summarizeBy: none
+		sourceColumn: Minuty
+
+		annotation SummarizationSetBy = User
+
+	column Komentarz
+		dataType: string
+		lineageTag: fa8c992b-d340-40e7-bf6d-234f4e5f5ded
+		summarizeBy: none
+		sourceColumn: Komentarz
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ogolne = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+				  #"Nawigacja 1" = Źródło{[Item = "ogolne", Kind = "Table"]}[Data],
+				  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nawigacja 1", {{"Dzień", type date}, {"Rodzaj Ćwiczenia", type text}, {"Minuty", Int64.Type}, {"Komentarz", type text}}, "pl"),
+				  #"Zamieniono wartość" = Table.ReplaceValue(#"Zmieniono typ kolumny", null, "", Replacer.ReplaceValue, {"Komentarz"})
+				in
+				  #"Zamieniono wartość"
+
+	annotation PBI_ResultType = Table
+

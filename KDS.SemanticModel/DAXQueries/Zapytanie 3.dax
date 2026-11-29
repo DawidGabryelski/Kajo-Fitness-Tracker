@@ -1,0 +1,13 @@
+EVALUATE
+VAR Tonaz = 
+ADDCOLUMNS(
+	'SIŁOWE',
+	"Tonaż", [Powtórzenia] * [Serie] * [Waga (kg)]
+)
+RETURN
+SELECTCOLUMNS(
+	Tonaz,
+	[Dzień],
+	[Ćwiczenie],
+	[Tonaż]
+)

@@ -1,0 +1,13 @@
+createOrReplace
+
+	ref table 'Folder na miary'
+
+		measure 'Suma Aktywności Bieżnia%' =
+				
+				VAR SumaBieznia = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Bieżnia] <> 0))
+				VAR SumaTreningow = [Suma treningów]
+				RETURN
+				DIVIDE(SumaBieznia,SumaTreningow)
+			formatString: 0%;-0%;0%
+			lineageTag: 67eb0350-4bb5-4357-9f93-a2a9502d4ad9
+

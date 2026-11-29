@@ -1,0 +1,76 @@
+table 'male cwiczenia'
+	lineageTag: 9d2deea3-84fc-440f-bdab-63223f203058
+
+	column Kolejność
+		dataType: int64
+		formatString: 0
+		lineageTag: 04f15964-adba-4fbb-9aa9-cc7a2abcf8bf
+		summarizeBy: none
+		sourceColumn: Kolejność
+
+		annotation SummarizationSetBy = User
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 27f453e9-cfae-417d-97c8-07e2b8d0f599
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ćwiczenie
+		dataType: string
+		lineageTag: 16c9f4d0-56c7-4983-8d4a-37f02fd27f51
+		summarizeBy: none
+		sourceColumn: Ćwiczenie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Powtórzenia
+		dataType: int64
+		formatString: 0
+		lineageTag: b2079430-f60e-4ef9-878d-732d496b2967
+		summarizeBy: none
+		sourceColumn: Powtórzenia
+
+		annotation SummarizationSetBy = User
+
+	column Serie
+		dataType: int64
+		formatString: 0
+		lineageTag: 1254104c-00c2-4896-9021-3e9260c5fd94
+		summarizeBy: none
+		sourceColumn: Serie
+
+		annotation SummarizationSetBy = User
+
+	column 'Waga (kg) na rękę'
+		dataType: double
+		lineageTag: 4814910b-48ac-411e-8033-8101e29624a2
+		summarizeBy: none
+		sourceColumn: Waga (kg) na rękę
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'male cwiczenia' = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+				  #"Nawigacja 1" = Źródło{[Item = "male cwiczenia", Kind = "Sheet"]}[Data],
+				  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+				  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"Kolejność", Int64.Type}, {"Dzień", type date}, {"Ćwiczenie", type text}, {"Powtórzenia", Int64.Type}, {"Serie", Int64.Type}, {"Waga (kg) na rękę", type number}}, "pl"),
+				  #"Zmieniono kolejność kolumn" = Table.ReorderColumns(#"Zmieniono typ kolumny", {"Dzień", "Kolejność", "Ćwiczenie", "Powtórzenia", "Serie", "Waga (kg) na rękę"}),
+				  #"Posortowano wiersze" = Table.Sort(#"Zmieniono kolejność kolumn", {{"Dzień", Order.Ascending}}),
+				  #"Zamieniono wartość" = Table.ReplaceValue(#"Posortowano wiersze", 175, 17.5, Replacer.ReplaceValue, {"Waga (kg) na rękę"})
+				in
+				  #"Zamieniono wartość"
+
+	annotation PBI_ResultType = Table
+

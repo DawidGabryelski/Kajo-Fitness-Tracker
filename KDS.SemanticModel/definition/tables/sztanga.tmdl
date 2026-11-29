@@ -1,0 +1,107 @@
+table sztanga
+	lineageTag: 28b709f9-4011-4d52-b65d-38cf44c898b8
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: d6f17564-9d4f-46e2-af43-5b2838e30997
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ćwiczenie
+		dataType: string
+		lineageTag: 7aba96d4-c08c-41fc-a269-c98da319afaa
+		summarizeBy: none
+		sourceColumn: Ćwiczenie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kolejność
+		dataType: int64
+		formatString: 0
+		lineageTag: f796bc61-fbfb-4335-a423-43c6d229c2ba
+		summarizeBy: sum
+		sourceColumn: Kolejność
+
+		annotation SummarizationSetBy = Automatic
+
+	column Powtórzenia
+		dataType: double
+		formatString: 0
+		lineageTag: 0aade060-5108-4397-ba88-aed20d3a8b43
+		summarizeBy: sum
+		sourceColumn: Powtórzenia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Serie
+		dataType: int64
+		formatString: 0
+		lineageTag: 78388f75-c5d3-4d66-ade1-40d88582ad94
+		summarizeBy: sum
+		sourceColumn: Serie
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Waga (kg)'
+		dataType: double
+		formatString: 0
+		lineageTag: 5fd9dbb1-9c31-41db-95c7-8183abf7fa86
+		summarizeBy: sum
+		sourceColumn: Waga (kg)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Czas między seriami (sekundy)'
+		dataType: int64
+		formatString: 0
+		lineageTag: f248eaff-a617-45a0-97ba-663aa8f38296
+		summarizeBy: none
+		sourceColumn: Czas między seriami (sekundy)
+
+		annotation SummarizationSetBy = User
+
+	column 'Komentarz '
+		dataType: string
+		lineageTag: 83ebf441-b733-434b-9b54-6f7117b7c214
+		summarizeBy: none
+		sourceColumn: "Komentarz "
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sztanga = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+				  #"Nawigacja 1" = Źródło{[Item = "sztanga", Kind = "Sheet"]}[Data],
+				  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+				  #"Zamieniono wartość" = Table.ReplaceValue(#"Nagłówki o podwyższonym poziomie", null, 0, Replacer.ReplaceValue, {"Powtórzenia", "Serie"}),
+				  #"Zamieniono wartość 1" = Table.ReplaceValue(#"Zamieniono wartość", null, "", Replacer.ReplaceValue, {"Komentarz "}),
+				  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Zamieniono wartość 1", {{"Komentarz ", type text}}),
+				  #"Wyodrębniony tekst za ogranicznikiem" = Table.TransformColumns(#"Zmieniono typ kolumny", {{"Czas między seriami", each Text.AfterDelimiter(Text.From(_), " ", 0), type text}}),
+				  #"Zmieniono typ kolumny 1" = Table.TransformColumnTypes(#"Wyodrębniony tekst za ogranicznikiem", {{"Czas między seriami", type text}}),
+				  #"Zamieniono wartość 2" = Table.ReplaceValue(#"Zmieniono typ kolumny 1", null, "0", Replacer.ReplaceValue, {"Czas między seriami"}),
+				  #"Zamieniono wartość 3" = Table.ReplaceValue(#"Zamieniono wartość 2", "", "0", Replacer.ReplaceValue, {"Czas między seriami"}),
+				  #"Zamieniono wartość 4" = Table.ReplaceValue(#"Zamieniono wartość 3", "01:30:00", "90", Replacer.ReplaceText, {"Czas między seriami"}),
+				  #"Zamieniono wartość 5" = Table.ReplaceValue(#"Zamieniono wartość 4", "02:00:00", "120", Replacer.ReplaceText, {"Czas między seriami"}),
+				  #"Zamieniono wartość 6" = Table.ReplaceValue(#"Zamieniono wartość 5", "02:30:00", "150", Replacer.ReplaceText, {"Czas między seriami"}),
+				  #"Zamieniono wartość 7" = Table.ReplaceValue(#"Zamieniono wartość 6", "03:00:00", "180", Replacer.ReplaceText, {"Czas między seriami"}),
+				  #"Zmieniono typ kolumny 2" = Table.TransformColumnTypes(#"Zamieniono wartość 7", {{"Czas między seriami", Int64.Type}}),
+				  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Zmieniono typ kolumny 2", {{"Czas między seriami", "Czas między seriami (sekundy)"}}),
+				  #"Zamieniono wartość 8" = Table.ReplaceValue(#"Zmieniono nazwy kolumn", ",", ".", Replacer.ReplaceValue, {"Dzień"}),
+				  #"Zmieniono typ kolumny 3" = Table.TransformColumnTypes(#"Zamieniono wartość 8", {{"Dzień", type date}, {"Kolejność", Int64.Type}, {"Powtórzenia", Int64.Type}, {"Serie", Int64.Type}}),
+				  #"Zamieniono wartość 9" = Table.ReplaceValue(#"Zmieniono typ kolumny 3", "x", 0, Replacer.ReplaceValue, {"Waga (kg)"}),
+				  #"Zmieniono typ kolumny 4" = Table.TransformColumnTypes(#"Zamieniono wartość 9", {{"Waga (kg)", Int64.Type}}),
+				  #"Zamieniono wartość 10" = Table.ReplaceValue(#"Zmieniono typ kolumny 4", 100, 10, Replacer.ReplaceValue, {"Powtórzenia"}),
+				  #"Zamieniono wartość 11" = Table.ReplaceValue(#"Zamieniono wartość 10", 175, 17.5, Replacer.ReplaceValue, {"Waga (kg)"})
+				in
+				  #"Zamieniono wartość 11"
+
+	annotation PBI_ResultType = Table
+

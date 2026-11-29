@@ -1,0 +1,73 @@
+model Model
+	culture: pl-PL
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pl-PL
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Base Tables'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Main Tables'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'tabela aktywności'
+
+	annotation PBI_QueryGroupOrder = 2
+
+extendedProperty SQLBI_BRAVO_ManageDatesConfiguration =
+		{
+		  "templateUri": "file:///C:/Users/dawid/AppData/Local/Bravo/.temp/ManageDates/Templates/Config-01.template.json",
+		  "isCurrent": false,
+		  "isCustom": false,
+		  "name": "Config-01",
+		  "description": "Standard gregorian calendar",
+		  "autoScan": 127,
+		  "onlyTablesColumns": [],
+		  "exceptTablesColumns": [],
+		  "isoCountry": "US",
+		  "autoNaming": 1,
+		  "targetMeasures": [],
+		  "defaults": {
+		    "firstDayOfWeek": 1
+		  },
+		  "dateAvailable": true,
+		  "dateEnabled": true,
+		  "dateTableName": "Date",
+		  "dateTableValidation": 1,
+		  "dateReferenceTableName": "DateAutoTemplate",
+		  "dateReferenceTableValidation": 1,
+		  "holidaysAvailable": true,
+		  "holidaysEnabled": false,
+		  "holidaysTableName": "Holidays",
+		  "holidaysTableValidation": 0,
+		  "holidaysDefinitionTableName": "HolidaysDefinition",
+		  "holidaysDefinitionTableValidation": 0,
+		  "timeIntelligenceAvailable": true,
+		  "timeIntelligenceEnabled": true
+		}
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["bieżnia","sztanga","male cwiczenia","waga","ogolne","bieznia_daty","sztanga_daty","małe ćwiczenia_daty","ogólne_daty","tabela aktywności","SIŁOWE","SIŁOWE/2"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DaxQueryView_Desktop","DevMode"]
+
+ref table bieżnia
+ref table sztanga
+ref table 'male cwiczenia'
+ref table waga
+ref table ogolne
+ref table 'tabela aktywności'
+ref table DateAutoTemplate
+ref table daty
+ref table 'Folder na miary'
+ref table SIŁOWE
+ref table 'Miary Siłowe'
+
+ref cultureInfo pl-PL
+

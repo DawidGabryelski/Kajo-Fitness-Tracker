@@ -1,0 +1,58 @@
+table waga
+	lineageTag: 04d656f8-9129-471d-8dc4-0804f9a8d02f
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 961d4efb-817a-4ffb-8d0d-d8669120a5ca
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Godzina
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 1c15fe90-b973-41df-8ebb-576a9286c9f4
+		summarizeBy: none
+		sourceColumn: Godzina
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Waga (kg)'
+		dataType: double
+		lineageTag: e7b68bd0-c1f5-46f2-869e-5fba8840aacb
+		summarizeBy: none
+		sourceColumn: Waga (kg)
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Obwód w pasie'
+		dataType: int64
+		formatString: 0
+		lineageTag: f26acf28-f147-40fd-9898-f68b929cbb33
+		summarizeBy: none
+		sourceColumn: Obwód w pasie
+
+		annotation SummarizationSetBy = User
+
+	partition waga = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+				  #"Nawigacja 1" = Źródło{[Item = "waga", Kind = "Table"]}[Data],
+				  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nawigacja 1", {{"Dzień", type date}, {"Godzina", type datetime}, {"Waga (kg)", type number}, {"Obwód w pasie", Int64.Type}}, "pl"),
+				  #"Wyodrębniony czas" = Table.TransformColumns(#"Zmieniono typ kolumny", {{"Godzina", each DateTime.Time(_), type nullable time}})
+				in
+				  #"Wyodrębniony czas"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,56 @@
+table bieżnia
+	lineageTag: 64dfe656-7902-459a-b22b-3154950a1c1f
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 5977ee0e-383f-4543-9d81-96eee0838e8d
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Minut
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e73a935-5226-4544-80b1-b5a1efdf3520
+		summarizeBy: none
+		sourceColumn: Minut
+
+		annotation SummarizationSetBy = User
+
+	column Tempo
+		dataType: double
+		lineageTag: ad010d8e-294c-4e88-ab84-dd036b95f2f9
+		summarizeBy: none
+		sourceColumn: Tempo
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Kroków
+		dataType: int64
+		formatString: 0
+		lineageTag: 43f6433d-da5d-41cc-a514-77e339cf6b3c
+		summarizeBy: none
+		sourceColumn: Kroków
+
+		annotation SummarizationSetBy = User
+
+	partition bieżnia = m
+		mode: import
+		queryGroup: 'Base Tables'
+		source =
+				let
+				  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+				  #"Nawigacja 1" = Źródło{[Item = "bieznia", Kind = "Sheet"]}[Data],
+				  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+				  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"Dzień", type date}, {"Minut", Int64.Type}, {"Tempo", type number}, {"Kroków", Int64.Type}}, "pl")
+				in
+				  #"Zmieniono typ kolumny"
+
+	annotation PBI_ResultType = Table
+

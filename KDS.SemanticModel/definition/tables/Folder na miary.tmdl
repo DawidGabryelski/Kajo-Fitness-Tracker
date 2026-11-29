@@ -1,0 +1,579 @@
+table 'Folder na miary'
+	lineageTag: c728269c-06b6-4ea2-98f0-f7d0a50eabf1
+
+	measure Waga = SUM(waga[Waga (kg)])
+		displayFolder: Inne
+		lineageTag: a54d64d1-ddcc-4de9-82f7-705beba4b198
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Obwód = SUM(waga[Obwód w pasie])
+		formatString: 0
+		displayFolder: Inne
+		lineageTag: 193476f7-11c5-48c9-acc1-cad664c4e1d5
+
+	measure 'Aktywność Bieżnia' = ```
+			
+			VAR Activity = SUM('tabela aktywności'[Bieżnia])
+			VAR Result = 
+			    SWITCH(
+			        TRUE(),
+			        Activity <> 0, " ✅",
+			        "⛔"
+			    )
+			RETURN
+			Result
+			
+			```
+		displayFolder: Aktywność
+		lineageTag: 193ef725-7703-442b-ad4c-0a51aad5f9b9
+
+	measure 'Aktywność Ogólne' = ```
+			
+			VAR Activity = SUM('tabela aktywności'[Ogólne])
+			VAR Result = 
+			    SWITCH(
+			        TRUE(),
+			        Activity <> 0, " ✅",
+			        "⛔"
+			    )
+			RETURN
+			Result
+			
+			```
+		displayFolder: Aktywność
+		lineageTag: 3f8a7666-c488-4449-a91c-bf4b457f3893
+
+	measure 'Aktywność Sztanga' = ```
+			
+			VAR Activity = SUM('tabela aktywności'[Sztanga])
+			VAR Result = 
+			    SWITCH(
+			        TRUE(),
+			        Activity <> 0, " ✅",
+			        "⛔"
+			    )
+			RETURN
+			Result
+			
+			```
+		displayFolder: Aktywność
+		lineageTag: 387c0321-2e6d-43e7-bafe-2ccd9021e91a
+
+	measure 'Aktywność Małe Ćwiczenia' = ```
+			
+			VAR Activity = SUM('tabela aktywności'[Małe Ćwiczenia])
+			VAR Result = 
+			    SWITCH(
+			        TRUE(),
+			        Activity <> 0, " ✅",
+			        "⛔"
+			    )
+			RETURN
+			Result
+			
+			```
+		displayFolder: Aktywność
+		lineageTag: b89282a8-467f-4607-ae97-31ea3724a879
+
+	measure 'Aktywne Dni' = ```
+			
+			VAR Dzis = TODAY()
+			VAR Aktywne = Dzis - 29
+			VAR Result = 
+			    COUNTROWS(
+			        FILTER(
+			            VALUES('tabela aktywności'[Dzień]),
+			            'tabela aktywności'[Dzień] >= Aktywne
+			        )
+			    )
+			
+			RETURN
+			IF(
+			    Result > 1,
+			    CONCATENATE(Result, " Treningów"),
+			    CONCATENATE(Result, " Trening")
+			)
+			```
+		displayFolder: Aktywność
+		lineageTag: bc991710-2b92-4d3e-b2f0-e3177d55a894
+
+	measure 'Ostatni Dzień Bierznia' = LASTDATE('bieżnia'[Dzień])
+		formatString: d mmmm yyyy
+		displayFolder: Miary do kart
+		lineageTag: e12b59b1-3a5e-4938-9f51-4de181e8e334
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Max Minut Bieżnia' = MAX('bieżnia'[Minut])
+		formatString: 0
+		displayFolder: Miary do kart
+		lineageTag: eb1461b1-0c99-4322-a8ab-5257467674e0
+
+	measure 'Max Kroki' = MAX('bieżnia'[Kroków])
+		formatString: 0
+		displayFolder: Miary do kart
+		lineageTag: 6c1dbf90-303b-4ed1-b6a3-b5f57cf48dcd
+
+	measure 'Karta Bieżnia' = ```
+			
+			    KPIGradient(
+			        350,
+			        250,
+			        "Ostatnia Aktywność", [Ostatni Dzień Bierznia],
+			        "Max Minut", [Max Minut Bieżnia],
+			        "Max Kroków", [Max Kroki],
+			        BLANK(),BLANK(),
+			        [Ikona Bieznia],
+			        "#167D8D",
+			        "#2FA084",
+			        "#7CD5C7",
+			        "#EEEEEE",
+			        22,
+			        20
+			    )
+			```
+		displayFolder: Karty KPI
+		lineageTag: 01048a0e-2881-430a-a44a-d9b32129a829
+
+	measure 'Ikona Bieznia' =
+			
+			VAR Svg =
+			    "data:image/svg+xml," &
+			    "%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EEEEEE%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E" &
+			      "%3Crect x=%272%27 y=%2717%27 width=%2720%27 height=%274%27 rx=%272%27/%3E" &
+			      "%3Cpath d=%27M18 17L20 5%27/%3E" &
+			      "%3Cpath d=%27M16 5h5%27/%3E" &
+			      "%3Cpath d=%27M19 10h-4%27/%3E" &
+			      "%3Ccircle cx=%274%27 cy=%2719%27 r=%270.5%27 fill=%27%23EEEEEE%27/%3E" &
+			      "%3Ccircle cx=%2720%27 cy=%2719%27 r=%270.5%27 fill=%27%23EEEEEE%27/%3E" &
+			    "%3C/svg%3E"
+			RETURN
+			    "<img src='" & Svg & "' style='width:120px;height:120px;'/>"
+		displayFolder: Ikony SVG
+		lineageTag: 4260748f-0cc0-4a56-96c4-c3d22545aa07
+		dataCategory: ImageUrl
+
+	measure 'Karta Małe Ćwiczenia' = ```
+			
+			    KPIGradient(
+			        350,
+			        250,
+			        "Ostatnia Aktywność", [Ostatni Dzień Małe Ćwiczenia],
+			        "Max Powtórzeń", [Max Powtórzeń],
+			        "Max Na Rękę", [Max Na Ręke],
+			        BLANK(),BLANK(),
+			        [Ikona Małe Cwiczenia],
+			        "#167D8D",
+			        "#2FA084",
+			        "#7CD5C7",
+			        "#EEEEEE",
+			        22,
+			        20
+			    )
+			```
+		displayFolder: Karty KPI
+		lineageTag: dee46e91-9ee1-42aa-814e-762ecf482a84
+
+	measure 'Ikona Małe Cwiczenia' =
+			
+			VAR Svg =
+			    "data:image/svg+xml," &
+			    "%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EEEEEE%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E" &
+			      "%3Cpath d=%27M2 20h20%27/%3E" &
+			      "%3Ccircle cx=%2717%27 cy=%2710%27 r=%272%27/%3E" &
+			      "%3Cpath d=%27M4 17l11-4%27/%3E" &
+			      "%3Cpath d=%27M14 13.5v4.5%27/%3E" &
+			      "%3Cpath d=%27M4 17v1%27/%3E" &
+			    "%3C/svg%3E"
+			RETURN
+			    "<img src='" & Svg & "' style='width:120px;height:120px;'/>"
+		displayFolder: Ikony SVG
+		lineageTag: 8c728688-d957-42a2-a96e-bf7aca8dde8e
+
+	measure 'Ostatni Dzień Małe Ćwiczenia' = LASTDATE('male cwiczenia'[Dzień])
+		formatString: General Date
+		displayFolder: Miary do kart
+		lineageTag: 8682795c-4b0d-4bc0-a8ad-b1e6f3df5072
+
+	measure 'Max Powtórzeń' = ```
+			MAX('male cwiczenia'[Powtórzenia]) 
+			```
+		formatString: 0
+		displayFolder: Miary do kart
+		lineageTag: c31c2a90-53ff-49af-923e-aac6790ac5f3
+
+	measure 'Max Na Ręke' = FORMAT(MAX('male cwiczenia'[Waga (kg) na rękę]), "0.0 Kg")
+		displayFolder: Miary do kart
+		lineageTag: 1bc2c4e0-5141-43fa-b6fc-ff9c5db4f9fa
+
+	measure 'Karta Sztanga' = ```
+			
+			    KPIGradient(
+			        350,
+			        250,
+			        "Ostatnia Aktywność", [Ostatni Dzień Sztanga], 
+			        "Max Powtórzeń", [Max Powtórzeń Sztanga],
+			        "Max Obciążenie", [Max Waga Sztanga],
+			        BLANK(),BLANK(),
+			        [Ikona Sztanga],
+			        "#167D8D",
+			        "#2FA084",
+			        "#7CD5C7",
+			        "#EEEEEE",
+			        22,
+			        20
+			    )
+			```
+		displayFolder: Karty KPI
+		lineageTag: d0a6cccd-e12d-4d6c-a552-47ff4f36a795
+
+	measure 'Ostatni Dzień Sztanga' = LASTDATE(sztanga[Dzień])
+		formatString: General Date
+		displayFolder: Miary do kart
+		lineageTag: 7e5b5ae0-6634-411e-9027-04af9e42bf78
+
+	measure 'Max Waga Sztanga' = FORMAT(MAX(sztanga[Waga (kg)]), "0 Kg")
+		displayFolder: Miary do kart
+		lineageTag: 4aa1b764-8dfd-4b5e-a5bf-42639d7b5b52
+
+	measure 'Max Powtórzeń Sztanga' = MAX(sztanga[Powtórzenia])
+		displayFolder: Miary do kart
+		lineageTag: 4d423f05-8a96-4385-9041-3fe97173e534
+
+	measure 'Ostatni Dzień Ogólne' = LASTDATE(ogolne[Dzień])
+		formatString: General Date
+		displayFolder: Miary do kart
+		lineageTag: ab1eac1b-4f7a-4c5a-971d-710fe24d46f6
+
+	measure 'Max MInut Ogólne' = MAX(ogolne[Minuty])
+		formatString: 0
+		displayFolder: Miary do kart
+		lineageTag: fe5f9467-8e42-4059-ad4d-e43ef9b94cc9
+
+	measure 'licznik treningu' =
+			
+			VAR Biezna = SUM('tabela aktywności'[Bieżnia])
+			VAR MaleCwicenia = SUM('tabela aktywności'[Małe Ćwiczenia])
+			VAR Sztanga = SUM('tabela aktywności'[Sztanga])
+			VAR Ogolne = SUM('tabela aktywności'[Ogólne])
+			
+			RETURN
+			    IF(
+			        Biezna + MaleCwicenia + Sztanga + Ogolne > 0,
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Inne
+		lineageTag: 0a4746e0-0d6b-4a15-81b7-8396a6c0d977
+
+	measure 'Ikona Sztanga' =
+			
+			VAR Svg =
+			    "data:image/svg+xml," &
+			    "%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EEEEEE%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E" &
+			      "%3Cpath d=%27M8 12h8%27/%3E" &
+			      "%3Cpath d=%27M2 12h1%27/%3E" &
+			      "%3Cpath d=%27M21 12h1%27/%3E" &
+			      "%3Crect x=%276%27 y=%276%27 width=%272%27 height=%2712%27 rx=%271%27/%3E" &
+			      "%3Crect x=%273%27 y=%278%27 width=%272%27 height=%278%27 rx=%271%27/%3E" &
+			      "%3Crect x=%2716%27 y=%276%27 width=%272%27 height=%2712%27 rx=%271%27/%3E" &
+			      "%3Crect x=%2719%27 y=%278%27 width=%272%27 height=%278%27 rx=%271%27/%3E" &
+			    "%3C/svg%3E"
+			RETURN
+			    "<img src='" & Svg & "' style='width:120px;height:120px;'/>"
+		displayFolder: Ikony SVG
+		lineageTag: c601e74b-e471-4941-98da-e7670adbfb0d
+		dataCategory: ImageUrl
+
+	measure 'Ikona Joga' =
+			
+			VAR Svg =
+			    "data:image/svg+xml," &
+			    "%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EEEEEE%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E" &
+			      "%3Ccircle cx=%2712%27 cy=%275%27 r=%272%27/%3E" &
+			      "%3Cpath d=%27M12 9v6%27/%3E" &
+			      "%3Cpath d=%27M12 10l-4 3l-2 2%27/%3E" &
+			      "%3Cpath d=%27M12 10l4 3l2 2%27/%3E" &
+			      "%3Cpath d=%27M12 15l-5 3h10l-5-3z%27/%3E" &
+			      "%3Cpath d=%27M5 18h14%27/%3E" &
+			    "%3C/svg%3E"
+			RETURN
+			    "<img src='" & Svg & "' style='width:120px;height:120px;'/>"
+		displayFolder: Ikony SVG
+		lineageTag: 6ed25b0e-29bb-4961-8f3f-b09839262dfb
+
+	measure 'Karta Ogólne' = ```
+			
+			    KPIGradient(
+			        350,
+			        250,
+			        "Ostatnia Aktywność", [Ostatni Dzień Ogólne],
+			        "Max Minut", [Max MInut Ogólne],
+			        BLANK(), BLANK(),
+			        BLANK(), BLANK(),
+			        [Ikona Joga],
+			        "#167D8D",
+			        "#2FA084",
+			        "#7CD5C7",
+			        "#EEEEEE",
+			        22,
+			        20
+			    )
+			```
+		displayFolder: Karty KPI
+		lineageTag: b3dfad53-7d35-4cdb-b054-bb7821a3cf37
+
+	measure 'Średnia miesięczna' =
+			
+			VAR Months =
+			    DISTINCT (
+			        SELECTCOLUMNS (
+			            'tabela aktywności',
+			            "@Miesiąc", DATE ( YEAR ( 'tabela aktywności'[Dzień] ), MONTH ( 'tabela aktywności'[Dzień] ), 1 )
+			        )
+			    )
+			VAR LiczbaTreningow =
+			    ADDCOLUMNS (
+			        Months,
+			        "@Aktywność",
+			            VAR m = [@Miesiąc]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( 'tabela aktywności' ),
+			                    'tabela aktywności'[Dzień] >= m,
+			                    'tabela aktywności'[Dzień] < EDATE ( m, 1 )
+			                )
+			    )
+			VAR Result = AVERAGEX ( LiczbaTreningow, [@Aktywność] )
+			
+			RETURN
+			CONCATENATE( Result, " Treningów")
+		displayFolder: Miary do kart
+		lineageTag: da1f2374-01a3-40c0-b792-cf040a1263c3
+
+	measure 'WHtR (Talia / Wzrost)' =
+			
+			VAR OstatniObwod = CALCULATE([Obwód], LASTDATE(waga[Dzień]))
+			RETURN
+			DIVIDE(OstatniObwod,181)
+		displayFolder: Miary do kart
+		lineageTag: 4f7f7601-af83-47b4-a5d4-cced222dc2e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Próg = VALUE("0,50")
+		displayFolder: Inne
+		lineageTag: a85bb4a5-2fa9-4b37-b2fe-b04e66188936
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Szac. 1RM Max 30 dni' = ```
+			
+			
+			VAR dzis = TODAY()
+			VAR deadlift = 
+			FILTER(
+			    sztanga,
+			    sztanga[Ćwiczenie] = "Bar sumo deadlift" &&
+			    sztanga[Dzień] >= dzis - 30 &&
+			    sztanga[Dzień] <= dzis
+			)
+			
+			VAR RMm = 
+			ADDCOLUMNS(
+				deadlift,
+				"RM", sztanga[Waga (kg)] * (1 + DIVIDE(sztanga[Powtórzenia],30)
+				))
+			RETURN
+			
+			CONCATENATE( ROUND(MAXX(RMm,[RM]),0), " kg")
+			```
+		displayFolder: Miary do kart
+		lineageTag: 4680991a-ded5-47e4-ad60-1b69b3d6850e
+
+	measure 'Szac. 1RM Średnia 30 dni' = ```
+			
+			
+			VAR dzis = TODAY()
+			VAR deadlift = 
+			FILTER(
+			    sztanga,
+			    sztanga[Ćwiczenie] = "Bar sumo deadlift" &&
+			    sztanga[Dzień] >= dzis - 30 &&
+			    sztanga[Dzień] <= dzis
+			)
+			
+			VAR RMm = 
+			ADDCOLUMNS(
+				deadlift,
+				"RM", sztanga[Waga (kg)] * (1 + DIVIDE(sztanga[Powtórzenia],30)
+				))
+			RETURN
+			
+			CONCATENATE( ROUND(AVERAGEX(RMm,[RM]),0), " kg")
+			```
+		displayFolder: Miary do kart
+		lineageTag: 107ba3ec-1e44-4cee-bba0-03e11e308db4
+
+	measure 'Suma treningów' =
+			
+			VAR Biezna = SUM('tabela aktywności'[Bieżnia])
+			VAR MaleCwicenia = SUM('tabela aktywności'[Małe Ćwiczenia])
+			VAR Sztanga = SUM('tabela aktywności'[Sztanga])
+			VAR Ogolne = SUM('tabela aktywności'[Ogólne])
+			
+			RETURN
+			Biezna + MaleCwicenia + Sztanga + Ogolne
+		formatString: 0
+		displayFolder: Inne
+		lineageTag: b2583912-38b2-48a9-9a7e-0bf3fe68055b
+
+	measure 'Ostatnia Aktywność' = LASTDATE('tabela aktywności'[Dzień])
+		formatString: Long Date
+		displayFolder: Inne
+		lineageTag: 739dd243-9a2f-462b-b943-54d3c109c844
+
+	measure 'Dni od ostatniego treningu' = ```
+			
+			VAR OstatniaAktywnosc = LASTDATE('tabela aktywności'[Dzień])
+			VAR Result = FORMAT(TODAY() - OstatniaAktywnosc, 0 )
+			
+			RETURN 
+			Result
+			 
+			```
+		displayFolder: Inne
+		lineageTag: 304861f8-dcbe-46fa-b0ea-bd1a82c1e2e1
+
+	measure 'Średnia Przerwa' = CONCATENATE(FORMAT(AVERAGE('tabela aktywności'[Różnica do poprzedniej]), 0 ), " dni")
+		displayFolder: Miary do kart
+		lineageTag: d85954a4-0bed-4dca-b325-0d78d8810e1c
+
+	measure 'Max Przerwa' = CONCATENATE(FORMAT(MAX('tabela aktywności'[Różnica do poprzedniej]), 0 ), " dni")
+		displayFolder: Inne
+		lineageTag: a46c1ae2-0d00-4eca-b6f3-d8f22c9894ce
+
+	measure 'Suma Aktywności Bieżnia%' =
+			
+			VAR SumaBieznia = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Bieżnia] <> 0))
+			VAR SumaTreningow = [Suma treningów]
+			RETURN
+			DIVIDE(SumaBieznia,SumaTreningow)
+		formatString: 0%;-0%;0%
+		displayFolder: Wykres 100%
+		lineageTag: 67eb0350-4bb5-4357-9f93-a2a9502d4ad9
+
+	measure 'Suma Aktywności Sztanga%' =
+			
+			VAR SumaSztanga = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Sztanga] <> 0))
+			VAR SumaTreningow = [Suma treningów]
+			RETURN
+			DIVIDE(SumaSztanga, SumaTreningow)
+		formatString: 0%;-0%;0%
+		displayFolder: Wykres 100%
+		lineageTag: a85d1f06-6062-45b0-91c7-05f1192475bf
+
+	measure 'Suma Aktywności Ogólne%' = ```
+			
+			VAR SumaOgolne = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Ogólne] <> 0))
+			VAR SumaTreningow = [Suma treningów]
+			RETURN
+			DIVIDE(SumaOgolne, SumaTreningow) 
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Wykres 100%
+		lineageTag: 31f947e8-a1ab-489e-9442-b3c17dbb2c8f
+
+	measure 'Suma Aktywności Małe Ćwiczenia' =
+			
+			VAR SumaCwiczen =  COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Małe Ćwiczenia] <> 0))
+			VAR SumaTreningow = [Suma treningów]
+			RETURN
+			DIVIDE(SumaCwiczen,SumaTreningow)
+		formatString: 0%;-0%;0%
+		displayFolder: Wykres 100%
+		lineageTag: e7db0010-a7df-4c34-b063-b5d4a21228c0
+
+	measure 'Ilość wykonanych ćwiczeń' = COUNTROWS('SIŁOWE')
+		formatString: 0
+		displayFolder: Inne
+		lineageTag: 77edc76b-9fe0-4c45-a05f-361cff9c1f85
+
+	measure 'Max Waga Ćwiczenia' = MAX('SIŁOWE'[Waga (kg)])
+		displayFolder: Inne
+		lineageTag: d51bd363-5996-47d9-b7d7-6be7d753d896
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Szac. MAX 1RM' = ```
+			
+			VAR RMm = 
+			ADDCOLUMNS(
+			    'SIŁOWE',
+				"@RM", 'SIŁOWE'[Waga (kg)] * (1 + DIVIDE('SIŁOWE'[Powtórzenia],30)
+				))
+			RETURN MAXX(RMm, [@RM])
+			```
+		lineageTag: c8359c4f-5e20-44fd-9367-b3a0db0f3d92
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Szac. AVG 1RM' = ```
+			
+			VAR RMm = 
+			ADDCOLUMNS(
+			    'SIŁOWE',
+				"@RM", 'SIŁOWE'[Waga (kg)] * (1 + DIVIDE('SIŁOWE'[Powtórzenia],30)
+				))
+			RETURN AVERAGEX(RMm, [@RM])
+			```
+		lineageTag: 29d4eda5-52e9-41c1-ba34-35a4fa35cb87
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Suma kroków' = SUM('bieżnia'[Kroków])
+		formatString: 0
+		lineageTag: 0f9b1870-ffda-4266-ac78-0824b5c61b4a
+
+	measure 'Suma minut' = SUM('bieżnia'[Minut])
+		formatString: 0
+		lineageTag: ed52f680-66bf-4c13-84ef-05446a1e0514
+
+	measure Tonaż = SUM('SIŁOWE'[Tonaż])
+		lineageTag: ac1f8e80-768b-467b-a633-9855b8428ead
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Obciążenie = SUM('SIŁOWE'[Waga (kg)])
+		lineageTag: d280b85f-a65a-4631-9b70-342a4e8e62ce
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Serie = SUM('SIŁOWE'[Serie])
+		formatString: 0
+		lineageTag: 1603f6fd-31cb-42a2-9d3e-67366a954e65
+
+	measure Powtórzenia = SUM('SIŁOWE'[Powtórzenia])
+		lineageTag: 725e1764-9da0-4c48-831c-efaf07140de7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		isHidden
+		formatString: 0
+		displayFolder: Inne
+		lineageTag: 06d45995-660a-4e41-a3c3-fbcb5c65ff1c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Folder na miary' = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 7193c63901694febab39b0d0d659fe96
+

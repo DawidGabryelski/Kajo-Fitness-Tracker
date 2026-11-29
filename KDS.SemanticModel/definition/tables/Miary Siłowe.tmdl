@@ -1,0 +1,50 @@
+table 'Miary Siłowe'
+	lineageTag: 890437a7-6f3b-4bda-bfdf-9159ada541ab
+
+	column 'Miary Siłowe'
+		lineageTag: f071d3c8-bdb9-440a-898f-05d4c5541818
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Kolejność Miary Siłowe'
+
+		relatedColumnDetails
+			groupByColumn: 'Pola: Miary Siłowe'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pola: Miary Siłowe'
+		isHidden
+		lineageTag: 8d82666f-c863-4746-a1e0-a6a9261b3503
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Kolejność Miary Siłowe'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Kolejność Miary Siłowe'
+		isHidden
+		formatString: 0
+		lineageTag: ce760447-6ae1-4273-9a00-0f06ad578f0b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Miary Siłowe' = calculated
+		mode: import
+		source =
+				{
+				    ("Obciążenie", NAMEOF('Folder na miary'[Obciążenie]), 0),
+				    ("Powtórzenia", NAMEOF('Folder na miary'[Powtórzenia]), 1),
+				    ("Serie", NAMEOF('Folder na miary'[Serie]), 2),
+				    ("Tonaż", NAMEOF('Folder na miary'[Tonaż]), 3)
+				}
+
+	annotation PBI_Id = 8c186ca5361542db8f7b783d909bbfff
+

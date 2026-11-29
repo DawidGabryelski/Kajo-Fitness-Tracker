@@ -1,0 +1,90 @@
+table 'tabela aktywności'
+	lineageTag: 4988d45b-b257-4859-9c7d-09f448b5b161
+
+	column Dzień
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: f2c7f0ae-f37f-473a-94df-35ef62ea23fd
+		summarizeBy: none
+		sourceColumn: Dzień
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ogólne
+		dataType: double
+		lineageTag: 44f10723-4ddb-49a5-986a-a8574ac11486
+		summarizeBy: none
+		sourceColumn: Ogólne
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Sztanga
+		dataType: double
+		lineageTag: 716313b2-e022-4abc-a2ee-a0bcbb134bd1
+		summarizeBy: none
+		sourceColumn: Sztanga
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Małe Ćwiczenia'
+		dataType: double
+		lineageTag: c1715adb-0e05-4e53-943a-9abddef3c463
+		summarizeBy: none
+		sourceColumn: Małe Ćwiczenia
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Bieżnia
+		dataType: double
+		lineageTag: d32d22db-a995-4ad3-9fca-0dbdf8db151c
+		summarizeBy: none
+		sourceColumn: Bieżnia
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Różnica do poprzedniej' =
+			
+			VAR d = 'tabela aktywności'[Dzień]
+			VAR Poprzednia =
+			    MAXX ( FILTER ( 'tabela aktywności', 'tabela aktywności'[Dzień] < d ), 'tabela aktywności'[Dzień] )
+			RETURN
+			    IF ( NOT ISBLANK ( Poprzednia ), d - Poprzednia )
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a4dcd2c-ee40-4171-875c-5b249d0f6b3f
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'tabela aktywności' = m
+		mode: import
+		queryGroup: 'tabela aktywności'
+		source =
+				let
+				  Źródło = bieżnia,
+				  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Bieżnia", type text),
+				  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Literał wstawienia", {{"Literał", "Typ Ćwieczenia"}}),
+				  #"Wybierz kolumny" = Table.SelectColumns(#"Zmieniono nazwy kolumn", {"Dzień", "Typ Ćwieczenia"}),
+				  #"Zmieniono nazwy kolumn 1" = Table.RenameColumns(#"Wybierz kolumny", {{"Typ Ćwieczenia", "Typ Ćwiczenia"}}),
+				  #"Dołączone zapytanie" = Table.Combine({#"Zmieniono nazwy kolumn 1", #"małe ćwiczenia_daty", ogólne_daty, sztanga_daty}),
+				  #"Posortowano wiersze" = Table.Sort(#"Dołączone zapytanie", {{"Dzień", Order.Ascending}}),
+				  #"Usunięto duplikaty" = Table.Distinct(#"Posortowano wiersze", {"Dzień", "Typ Ćwiczenia"}),
+				  #"Dodano niestandardowe" = Table.AddColumn(#"Usunięto duplikaty", "Niestandardowe", each 1),
+				  #"Kolumna przestawna" = Table.Pivot(Table.TransformColumnTypes(#"Dodano niestandardowe", {{"Typ Ćwiczenia", type text}}), List.Distinct(Table.TransformColumnTypes(#"Dodano niestandardowe", {{"Typ Ćwiczenia", type text}})[Typ Ćwiczenia]), "Typ Ćwiczenia", "Niestandardowe", List.NonNullCount)
+				in
+				  #"Kolumna przestawna"
+
+	annotation PBI_ResultType = Table
+

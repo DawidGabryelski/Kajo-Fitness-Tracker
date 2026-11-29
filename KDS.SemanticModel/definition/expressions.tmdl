@@ -1,0 +1,73 @@
+expression bieznia_daty =
+		let
+		  Źródło = bieżnia,
+		  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Bieżnia", type text),
+		  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Literał wstawienia", {{"Literał", "Typ Ćwieczenia"}}),
+		  #"Wybierz kolumny" = Table.SelectColumns(#"Zmieniono nazwy kolumn", {"Dzień", "Typ Ćwieczenia"}),
+		  #"Zmieniono nazwy kolumn 1" = Table.RenameColumns(#"Wybierz kolumny", {{"Typ Ćwieczenia", "Typ Ćwiczenia"}})
+		in
+		  #"Zmieniono nazwy kolumn 1"
+	lineageTag: dd22c9db-d42f-4283-81a5-d7df324e9b7e
+	queryGroup: 'Main Tables'
+
+	annotation PBI_ResultType = Table
+
+expression sztanga_daty =
+		let
+		  Źródło = sztanga,
+		  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Sztanga", type text),
+		  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Literał wstawienia", {{"Literał", "Typ Ćwiczenia"}}),
+		  #"Wybierz kolumny" = Table.SelectColumns(#"Zmieniono nazwy kolumn", {"Dzień", "Typ Ćwiczenia"})
+		in
+		  #"Wybierz kolumny"
+	lineageTag: 0695932e-8c00-4c21-a044-bb6de557378b
+	queryGroup: 'Main Tables'
+
+	annotation PBI_ResultType = Table
+
+expression 'małe ćwiczenia_daty' =
+		let
+		  Źródło = #"male cwiczenia",
+		  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Małe Ćwiczenia", type text),
+		  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Literał wstawienia", {{"Literał", "Typ Ćwiczenia"}}),
+		  #"Wybierz kolumny" = Table.SelectColumns(#"Zmieniono nazwy kolumn", {"Dzień", "Typ Ćwiczenia"})
+		in
+		  #"Wybierz kolumny"
+	lineageTag: b9519283-3cd4-46b3-bdcd-0ee7e1fd8b82
+	queryGroup: 'Main Tables'
+
+	annotation PBI_ResultType = Table
+
+expression ogólne_daty =
+		let
+		  Źródło = ogolne,
+		  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Ogólne", type text),
+		  #"Wybierz kolumny" = Table.SelectColumns(#"Literał wstawienia", {"Dzień", "Literał"}),
+		  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Wybierz kolumny", {{"Literał", "Typ Ćwiczenia"}})
+		in
+		  #"Zmieniono nazwy kolumn"
+	lineageTag: 11296fcd-6801-4d5d-ace4-9b0ff06e0f53
+	queryGroup: 'Main Tables'
+
+	annotation PBI_ResultType = Table
+
+expression SIŁOWE/2 =
+		let
+		  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+		  #"Nawigacja 1" = Źródło{[Item = "male cwiczenia", Kind = "Sheet"]}[Data],
+		  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+		  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"Kolejność", Int64.Type}, {"Dzień", type date}, {"Ćwiczenie", type text}, {"Powtórzenia", Int64.Type}, {"Serie", Int64.Type}, {"Waga (kg) na rękę", type number}}, "pl"),
+		  #"Zmieniono kolejność kolumn" = Table.ReorderColumns(#"Zmieniono typ kolumny", {"Dzień", "Kolejność", "Ćwiczenie", "Powtórzenia", "Serie", "Waga (kg) na rękę"}),
+		  #"Posortowano wiersze" = Table.Sort(#"Zmieniono kolejność kolumn", {{"Dzień", Order.Ascending}}),
+		  #"Zamieniono wartość" = Table.ReplaceValue(#"Posortowano wiersze", 175, 17.5, Replacer.ReplaceValue, {"Waga (kg) na rękę"}),
+		  #"Usunięto kolumny" = Table.RemoveColumns(#"Zamieniono wartość", {"Kolejność"}),
+		  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Usunięto kolumny", {{"Waga (kg) na rękę", "Waga (kg)"}}),
+		  #"Dodano kolumnę warunkową" = Table.AddColumn(#"Zmieniono nazwy kolumn", "Rodzaj", each if [Powtórzenia] >= 11 then "Małe Ćwiczenia" else "Male Ćwiczenia", type text),
+		  #"Zamieniono wartość 1" = Table.ReplaceValue(#"Dodano kolumnę warunkową", "Male Ćwiczenia", "Małe Ćwiczenia", Replacer.ReplaceValue, {"Rodzaj"})
+		in
+		  #"Zamieniono wartość 1"
+	lineageTag: d50f75ee-022e-47eb-9a44-4eb5c42ef7cf
+	queryGroup: 'Main Tables'
+
+	annotation PBI_ResultType = Table
+

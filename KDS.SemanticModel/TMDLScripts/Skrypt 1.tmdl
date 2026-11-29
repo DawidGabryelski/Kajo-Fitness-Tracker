@@ -1,0 +1,748 @@
+createOrReplace
+
+	table bieżnia
+		lineageTag: 64dfe656-7902-459a-b22b-3154950a1c1f
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: 5977ee0e-383f-4543-9d81-96eee0838e8d
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Minut
+			dataType: int64
+			formatString: 0
+			lineageTag: 9e73a935-5226-4544-80b1-b5a1efdf3520
+			summarizeBy: none
+			sourceColumn: Minut
+
+			annotation SummarizationSetBy = User
+
+		column Tempo
+			dataType: double
+			lineageTag: ad010d8e-294c-4e88-ab84-dd036b95f2f9
+			summarizeBy: none
+			sourceColumn: Tempo
+
+			annotation SummarizationSetBy = User
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Kroków
+			dataType: int64
+			formatString: 0
+			lineageTag: 43f6433d-da5d-41cc-a514-77e339cf6b3c
+			summarizeBy: none
+			sourceColumn: Kroków
+
+			annotation SummarizationSetBy = User
+
+		partition bieżnia = m
+			mode: import
+			queryGroup: 'Base Tables'
+			source =
+					let
+					  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+					  #"Nawigacja 1" = Źródło{[Item = "bieznia", Kind = "Sheet"]}[Data],
+					  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+					  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"Dzień", type date}, {"Minut", Int64.Type}, {"Tempo", type number}, {"Kroków", Int64.Type}}, "pl")
+					in
+					  #"Zmieniono typ kolumny"
+
+		annotation PBI_ResultType = Table
+
+	table DateAutoTemplate
+		isHidden
+		lineageTag: fbd54627-fa9f-47c8-a122-6fcfe89959c8
+		dataCategory: Time
+
+		column Date
+			isHidden
+			isKey
+			formatString: dd.mm.yyyy
+			lineageTag: e5d247f0-e579-49f6-a23d-253bca96bacc
+			dataCategory: PaddedDateTableDates
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Date]
+
+			annotation SQLBI_AttributeTypes = Date
+
+		column Year
+			isHidden
+			lineageTag: 352201a2-e5b8-45f4-9a92-5c9f0ece8083
+			dataCategory: Years
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Year]
+
+		column 'Year Quarter Number'
+			isHidden
+			lineageTag: 6723bcd1-1b09-4d75-adc4-52dae7a0fd62
+			dataCategory: Quarters
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Year Quarter Number]
+
+		column 'Year Quarter'
+			isHidden
+			lineageTag: 2082ca0b-6d99-4e90-8295-2fd80d429af1
+			dataCategory: Quarters
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Year Quarter]
+			sortByColumn: 'Year Quarter Number'
+
+		column Quarter
+			isHidden
+			lineageTag: 54c7eb18-2970-4626-8f1b-0cca0df954bc
+			dataCategory: QuarterOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Quarter]
+
+		column 'Year Month'
+			isHidden
+			lineageTag: 05d90400-2489-4f6d-82f7-eeaefbe8d661
+			dataCategory: Months
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Year Month]
+			sortByColumn: 'Year Month Number'
+
+		column 'Year Month Number'
+			isHidden
+			lineageTag: faf7a987-5d2f-4d1d-a9af-0953033d960b
+			dataCategory: Months
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Year Month Number]
+
+		column Month
+			isHidden
+			lineageTag: 795c68d2-4877-4f98-b2cd-5cf5dac1f374
+			dataCategory: MonthOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Month]
+			sortByColumn: 'Month Number'
+
+		column 'Month Number'
+			isHidden
+			lineageTag: 2c3d95d6-fcb1-4074-a981-01e7d1979fe3
+			dataCategory: MonthOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Month Number]
+
+		column 'Day of Week Number'
+			isHidden
+			lineageTag: d1c92b3a-a1cf-4a6e-be4f-5bc24664870b
+			dataCategory: DayOfWeek
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Day of Week Number]
+
+			annotation SQLBI_AttributeTypes = DayOfWeek
+
+			annotation SQLBI_FilterSafe = True
+
+		column 'Day of Week'
+			isHidden
+			lineageTag: 8a97f2e4-105e-4e05-af65-8940e17b230f
+			dataCategory: DayOfWeek
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Day of Week]
+			sortByColumn: 'Day of Week Number'
+
+			annotation SQLBI_FilterSafe = True
+
+		column DateWithTransactions
+			isHidden
+			lineageTag: fedf6a24-629c-41de-9c5c-b676be5bab2c
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [DateWithTransactions]
+
+			annotation SQLBI_AttributeTypes = DateDuration
+
+		hierarchy Calendar
+			isHidden
+			lineageTag: 8a0a556a-4b5e-4d85-a14c-2e19dbedc1f0
+
+			level Year
+				lineageTag: f4ee101e-e30f-4cdd-8636-8de0ecae7bc4
+				column: Year
+
+			level Month
+				lineageTag: 2a13da6f-9a06-4ca7-8c8c-18da08a54174
+				column: 'Year Month'
+
+			level Date
+				lineageTag: 5aec7bbd-370b-474c-9fbd-c03b6b4a1775
+				column: Date
+
+		partition DateAutoTemplate = calculated
+			mode: import
+			source = ```
+					
+					--  
+					--     Configuration
+					--  
+					VAR __FirstDayOfWeek = 1
+					----------------------------------------
+					VAR __WeekDayCalculationType = IF ( __FirstDayOfWeek = 0, 7, __FirstDayOfWeek ) + 10
+					VAR __Calendar = 
+					    VAR __FirstYear = YEAR ( MINX ( { MIN ( 'bieżnia'[Dzień] ), MIN ( 'sztanga'[Dzień] ), MIN ( 'male cwiczenia'[Dzień] ), MIN ( 'waga'[Dzień] ), MIN ( 'ogolne'[Dzień] ), MIN ( 'tabela aktywności'[Dzień] ) }, ''[Value] ) )
+					    VAR __LastYear =  YEAR ( MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] ) )
+					    RETURN CALENDAR (
+					        DATE ( __FirstYear, 1, 1 ),
+					        DATE ( __LastYear, 12, 31 )
+					    )
+					VAR __Step3 = 
+					    GENERATE (
+					        __Calendar,
+					        VAR __IsStandardLocale = IF ( FORMAT( DATE( 2000, 1, 1 ), "oooo" ) = "oooo", TRUE, FALSE )
+					        VAR __MonthFormatString = IF( __IsStandardLocale, "mmm", "ooo" )
+					        VAR __DayFormatString = IF( __IsStandardLocale, "ddd", "aaa" )
+					        VAR __LastTransactionDate = MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] )
+					        VAR __Date = [Date]
+					        VAR __YearNumber = YEAR ( __Date )
+					        VAR __QuarterNumber = QUARTER ( __Date )
+					        VAR __YearQuarterNumber = CONVERT ( __YearNumber * 4 + __QuarterNumber - 1, INTEGER )
+					        VAR __MonthNumber = MONTH ( __Date )
+					        VAR __WeekDayNumber = WEEKDAY ( __Date, __WeekDayCalculationType )
+					        VAR __WeekDay = FORMAT ( __Date, __DayFormatString )
+					        RETURN ROW ( 
+					            "Year", __YearNumber,
+					            "Year Quarter Number", __YearQuarterNumber,
+					            "Year Quarter", FORMAT ( __QuarterNumber, "\Q0" ) & "-" & FORMAT ( __YearNumber, "0000" ),
+					            "Quarter", FORMAT( __QuarterNumber, "\Q0" ),
+					            "Year Month", FORMAT ( __Date, __MonthFormatString & " yyyy" ),
+					            "Year Month Number", __YearNumber * 12 + __MonthNumber - 1,
+					            "Month", FORMAT ( __Date, __MonthFormatString ),
+					            "Month Number", __MonthNumber,
+					            "Day of Week Number", __WeekDayNumber,
+					            "Day of Week", __WeekDay,
+					            "DateWithTransactions", __Date <= __LastTransactionDate 
+					        )
+					    )
+					RETURN
+					    __Step3
+					```
+
+		annotation SQLBI_Template = Dates
+
+		annotation SQLBI_TemplateTable = DateAutoTemplate
+
+		annotation SQLBI_CalendarType = Calendar
+
+	table daty
+		lineageTag: 6a6305b7-ba7c-4bab-a556-529e453b76a9
+		dataCategory: Time
+
+		measure _ShowValueForDates =
+				
+				VAR __LastDateWithData =
+				    CALCULATE (
+				        MAXX ( { MAX ( 'bieżnia'[Dzień] ), MAX ( 'sztanga'[Dzień] ), MAX ( 'male cwiczenia'[Dzień] ), MAX ( 'waga'[Dzień] ), MAX ( 'ogolne'[Dzień] ), MAX ( 'tabela aktywności'[Dzień] ) }, ''[Value] ),
+				        REMOVEFILTERS ()
+				    )
+				VAR __FirstDateVisible =
+				    MIN ( 'daty'[Date] )
+				VAR __Result =
+				    __FirstDateVisible <= __LastDateWithData
+				RETURN
+				    __Result
+			isHidden
+			displayFolder: Hidden Time Intelligence
+			lineageTag: 9dbe4267-5073-4e84-a405-d9b2ffe1618e
+
+			annotation SQLBI_Template = TimeIntelligence
+
+			annotation SQLBI_TimeIntelligence = Standard
+
+			annotation SQLBI_CalendarType = Calendar
+
+		column Date
+			isKey
+			formatString: dd.mm.yyyy
+			lineageTag: d86972aa-f450-44bf-81d6-6458b21a3e43
+			dataCategory: PaddedDateTableDates
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Date]
+			columnOrigin: DateAutoTemplate.Date
+
+			annotation SQLBI_AttributeTypes = Date
+
+		column Year
+			lineageTag: db3ee3bf-b24d-4a14-a086-718923edc1fd
+			dataCategory: Years
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Year]
+			columnOrigin: DateAutoTemplate.Year
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Quarter Number'
+			isHidden
+			lineageTag: 42808e73-7cc7-4282-be92-bd9c5a84cb1e
+			dataCategory: Quarters
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Year Quarter Number]
+			columnOrigin: DateAutoTemplate.'Year Quarter Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Quarter'
+			lineageTag: ab0e5aaa-a837-4d6b-839c-fece87ab7a0d
+			dataCategory: Quarters
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Year Quarter]
+			sortByColumn: 'Year Quarter Number'
+			columnOrigin: DateAutoTemplate.'Year Quarter'
+
+		column Quarter
+			lineageTag: 97cdf3f3-92a1-49fb-8b3d-9a3b1a023b7e
+			dataCategory: QuarterOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Quarter]
+			columnOrigin: DateAutoTemplate.Quarter
+
+		column 'Year Month'
+			lineageTag: fd0305e8-3fda-45f5-a82b-b6036f98c59d
+			dataCategory: Months
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Year Month]
+			sortByColumn: 'Year Month Number'
+			columnOrigin: DateAutoTemplate.'Year Month'
+
+		column 'Year Month Number'
+			isHidden
+			lineageTag: 2477d807-cf9d-40c1-8b6c-6153247bdbb6
+			dataCategory: Months
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Year Month Number]
+			columnOrigin: DateAutoTemplate.'Year Month Number'
+
+			annotation SummarizationSetBy = User
+
+		column Month
+			lineageTag: 808fce86-a1b0-4251-8ec7-0fb8d4c1b76c
+			dataCategory: MonthOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Month]
+			sortByColumn: 'Month Number'
+			columnOrigin: DateAutoTemplate.Month
+
+		column 'Month Number'
+			isHidden
+			lineageTag: e19aeb57-61f9-4c7f-b511-725602deee27
+			dataCategory: MonthOfYear
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Month Number]
+			columnOrigin: DateAutoTemplate.'Month Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Day of Week Number'
+			isHidden
+			lineageTag: 66073414-ef93-4368-a890-d509f96f207b
+			dataCategory: DayOfWeek
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Day of Week Number]
+			columnOrigin: DateAutoTemplate.'Day of Week Number'
+
+			annotation SQLBI_AttributeTypes = DayOfWeek
+
+			annotation SQLBI_FilterSafe = True
+
+			annotation SummarizationSetBy = User
+
+		column 'Day of Week'
+			lineageTag: 9b60e861-babd-4e07-8357-54413c585464
+			dataCategory: DayOfWeek
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[Day of Week]
+			sortByColumn: 'Day of Week Number'
+			columnOrigin: DateAutoTemplate.'Day of Week'
+
+			annotation SQLBI_FilterSafe = True
+
+		column DateWithTransactions
+			isHidden
+			lineageTag: 09a4c811-c344-4062-8a0b-e6e25bd22441
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: DateAutoTemplate[DateWithTransactions]
+			columnOrigin: DateAutoTemplate.DateWithTransactions
+
+			annotation SQLBI_AttributeTypes = DateDuration
+
+		hierarchy Calendar
+			lineageTag: 064031bc-acee-4852-824e-f74fab377a1e
+
+			level Year
+				lineageTag: e70cd708-1426-435f-bb07-12bbcb55d1e3
+				column: Year
+
+			level Month
+				lineageTag: ad1dd858-f133-420f-878f-46f779ff90bc
+				column: 'Year Month'
+
+			level Date
+				lineageTag: f67e5349-7831-4bfb-9e79-a652f237c3ed
+				column: Date
+
+		partition daty = calculated
+			mode: import
+			source = DateAutoTemplate
+
+		annotation SQLBI_Template = Dates
+
+		annotation SQLBI_TemplateTable = Date
+
+		annotation SQLBI_CalendarType = Calendar
+
+	table 'male cwiczenia'
+		lineageTag: 9d2deea3-84fc-440f-bdab-63223f203058
+
+		column Kolejność
+			dataType: int64
+			formatString: 0
+			lineageTag: 04f15964-adba-4fbb-9aa9-cc7a2abcf8bf
+			summarizeBy: none
+			sourceColumn: Kolejność
+
+			annotation SummarizationSetBy = User
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: 27f453e9-cfae-417d-97c8-07e2b8d0f599
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Ćwiczenie
+			dataType: string
+			lineageTag: 16c9f4d0-56c7-4983-8d4a-37f02fd27f51
+			summarizeBy: none
+			sourceColumn: Ćwiczenie
+
+			annotation SummarizationSetBy = Automatic
+
+		column Powtórzenia
+			dataType: int64
+			formatString: 0
+			lineageTag: b2079430-f60e-4ef9-878d-732d496b2967
+			summarizeBy: none
+			sourceColumn: Powtórzenia
+
+			annotation SummarizationSetBy = User
+
+		column Serie
+			dataType: int64
+			formatString: 0
+			lineageTag: 1254104c-00c2-4896-9021-3e9260c5fd94
+			summarizeBy: none
+			sourceColumn: Serie
+
+			annotation SummarizationSetBy = User
+
+		column 'Waga (kg) na rękę'
+			dataType: double
+			lineageTag: 4814910b-48ac-411e-8033-8101e29624a2
+			summarizeBy: none
+			sourceColumn: Waga (kg) na rękę
+
+			annotation SummarizationSetBy = User
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		partition 'male cwiczenia' = m
+			mode: import
+			queryGroup: 'Base Tables'
+			source =
+					let
+					  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+					  #"Nawigacja 1" = Źródło{[Item = "male cwiczenia", Kind = "Sheet"]}[Data],
+					  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+					  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nagłówki o podwyższonym poziomie", {{"Kolejność", Int64.Type}, {"Dzień", type date}, {"Ćwiczenie", type text}, {"Powtórzenia", Int64.Type}, {"Serie", Int64.Type}, {"Waga (kg) na rękę", type number}}, "pl"),
+					  #"Zmieniono kolejność kolumn" = Table.ReorderColumns(#"Zmieniono typ kolumny", {"Dzień", "Kolejność", "Ćwiczenie", "Powtórzenia", "Serie", "Waga (kg) na rękę"}),
+					  #"Posortowano wiersze" = Table.Sort(#"Zmieniono kolejność kolumn", {{"Dzień", Order.Ascending}}),
+					  #"Zamieniono wartość" = Table.ReplaceValue(#"Posortowano wiersze", 175, 17.5, Replacer.ReplaceValue, {"Waga (kg) na rękę"})
+					in
+					  #"Zamieniono wartość"
+
+		annotation PBI_ResultType = Table
+
+	table ogolne
+		lineageTag: df58cfdb-fceb-449c-a37c-1bc9befbfbac
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: 46d9e589-c29f-439b-98fe-2d344e7b91dc
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column 'Rodzaj Ćwiczenia'
+			dataType: string
+			lineageTag: 13187894-4b8f-4b2a-aa9c-dd833002298e
+			summarizeBy: none
+			sourceColumn: Rodzaj Ćwiczenia
+
+			annotation SummarizationSetBy = Automatic
+
+		column Minuty
+			dataType: int64
+			formatString: 0
+			lineageTag: c2ae9adc-c21c-4022-8ab2-661a0985fb86
+			summarizeBy: none
+			sourceColumn: Minuty
+
+			annotation SummarizationSetBy = User
+
+		column Komentarz
+			dataType: string
+			lineageTag: fa8c992b-d340-40e7-bf6d-234f4e5f5ded
+			summarizeBy: none
+			sourceColumn: Komentarz
+
+			annotation SummarizationSetBy = Automatic
+
+		partition ogolne = m
+			mode: import
+			queryGroup: 'Base Tables'
+			source =
+					let
+					  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+					  #"Nawigacja 1" = Źródło{[Item = "ogolne", Kind = "Table"]}[Data],
+					  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nawigacja 1", {{"Dzień", type date}, {"Rodzaj Ćwiczenia", type text}, {"Minuty", Int64.Type}, {"Komentarz", type text}}, "pl"),
+					  #"Zamieniono wartość" = Table.ReplaceValue(#"Zmieniono typ kolumny", null, "", Replacer.ReplaceValue, {"Komentarz"})
+					in
+					  #"Zamieniono wartość"
+
+		annotation PBI_ResultType = Table
+
+	table sztanga
+		lineageTag: 28b709f9-4011-4d52-b65d-38cf44c898b8
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: d6f17564-9d4f-46e2-af43-5b2838e30997
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Ćwiczenie
+			dataType: string
+			lineageTag: 7aba96d4-c08c-41fc-a269-c98da319afaa
+			summarizeBy: none
+			sourceColumn: Ćwiczenie
+
+			annotation SummarizationSetBy = Automatic
+
+		column Kolejność
+			dataType: string
+			lineageTag: f796bc61-fbfb-4335-a423-43c6d229c2ba
+			summarizeBy: none
+			sourceColumn: Kolejność
+
+			annotation SummarizationSetBy = Automatic
+
+		column Powtórzenia
+			dataType: string
+			lineageTag: 0aade060-5108-4397-ba88-aed20d3a8b43
+			summarizeBy: none
+			sourceColumn: Powtórzenia
+
+			annotation SummarizationSetBy = Automatic
+
+		column Serie
+			dataType: string
+			lineageTag: 78388f75-c5d3-4d66-ade1-40d88582ad94
+			summarizeBy: none
+			sourceColumn: Serie
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Waga (kg)'
+			dataType: string
+			lineageTag: 5fd9dbb1-9c31-41db-95c7-8183abf7fa86
+			summarizeBy: none
+			sourceColumn: Waga (kg)
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Czas między seriami (sekundy)'
+			dataType: int64
+			formatString: 0
+			lineageTag: f248eaff-a617-45a0-97ba-663aa8f38296
+			summarizeBy: none
+			sourceColumn: Czas między seriami (sekundy)
+
+			annotation SummarizationSetBy = User
+
+		column 'Komentarz '
+			dataType: string
+			lineageTag: 83ebf441-b733-434b-9b54-6f7117b7c214
+			summarizeBy: none
+			sourceColumn: "Komentarz "
+
+			annotation SummarizationSetBy = Automatic
+
+		partition sztanga = m
+			mode: import
+			queryGroup: 'Base Tables'
+			source =
+					let
+					  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+					  #"Nawigacja 1" = Źródło{[Item = "sztanga", Kind = "Sheet"]}[Data],
+					  #"Nagłówki o podwyższonym poziomie" = Table.PromoteHeaders(#"Nawigacja 1", [PromoteAllScalars = true]),
+					  #"Zamieniono wartość" = Table.ReplaceValue(#"Nagłówki o podwyższonym poziomie", null, 0, Replacer.ReplaceValue, {"Powtórzenia", "Serie"}),
+					  #"Zamieniono wartość 1" = Table.ReplaceValue(#"Zamieniono wartość", null, "", Replacer.ReplaceValue, {"Komentarz "}),
+					  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Zamieniono wartość 1", {{"Komentarz ", type text}}),
+					  #"Wyodrębniony tekst za ogranicznikiem" = Table.TransformColumns(#"Zmieniono typ kolumny", {{"Czas między seriami", each Text.AfterDelimiter(Text.From(_), " ", 0), type text}}),
+					  #"Zmieniono typ kolumny 1" = Table.TransformColumnTypes(#"Wyodrębniony tekst za ogranicznikiem", {{"Czas między seriami", type text}}),
+					  #"Zamieniono wartość 2" = Table.ReplaceValue(#"Zmieniono typ kolumny 1", null, "0", Replacer.ReplaceValue, {"Czas między seriami"}),
+					  #"Zamieniono wartość 3" = Table.ReplaceValue(#"Zamieniono wartość 2", "", "0", Replacer.ReplaceValue, {"Czas między seriami"}),
+					  #"Zamieniono wartość 4" = Table.ReplaceValue(#"Zamieniono wartość 3", "01:30:00", "90", Replacer.ReplaceText, {"Czas między seriami"}),
+					  #"Zamieniono wartość 5" = Table.ReplaceValue(#"Zamieniono wartość 4", "02:00:00", "120", Replacer.ReplaceText, {"Czas między seriami"}),
+					  #"Zamieniono wartość 6" = Table.ReplaceValue(#"Zamieniono wartość 5", "02:30:00", "150", Replacer.ReplaceText, {"Czas między seriami"}),
+					  #"Zamieniono wartość 7" = Table.ReplaceValue(#"Zamieniono wartość 6", "03:00:00", "180", Replacer.ReplaceText, {"Czas między seriami"}),
+					  #"Zmieniono typ kolumny 2" = Table.TransformColumnTypes(#"Zamieniono wartość 7", {{"Czas między seriami", Int64.Type}}),
+					  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Zmieniono typ kolumny 2", {{"Czas między seriami", "Czas między seriami (sekundy)"}}),
+					  #"Zamieniono wartość 8" = Table.ReplaceValue(#"Zmieniono nazwy kolumn", ",", ".", Replacer.ReplaceValue, {"Dzień"}),
+					  #"Zmieniono typ kolumny 3" = Table.TransformColumnTypes(#"Zamieniono wartość 8", {{"Dzień", type date}})
+					in
+					  #"Zmieniono typ kolumny 3"
+
+		annotation PBI_ResultType = Table
+
+	table 'tabela aktywności'
+		lineageTag: 4988d45b-b257-4859-9c7d-09f448b5b161
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: f2c7f0ae-f37f-473a-94df-35ef62ea23fd
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column 'Typ Ćwiczenia'
+			dataType: string
+			lineageTag: bc80da5f-f715-46f2-90e4-ee814a8fd038
+			summarizeBy: none
+			sourceColumn: Typ Ćwiczenia
+
+			annotation SummarizationSetBy = Automatic
+
+		partition 'tabela aktywności' = m
+			mode: import
+			queryGroup: 'tabela aktywności'
+			source =
+					let
+					  Źródło = bieżnia,
+					  #"Literał wstawienia" = Table.AddColumn(Źródło, "Literał", each "Bieżnia", type text),
+					  #"Zmieniono nazwy kolumn" = Table.RenameColumns(#"Literał wstawienia", {{"Literał", "Typ Ćwieczenia"}}),
+					  #"Wybierz kolumny" = Table.SelectColumns(#"Zmieniono nazwy kolumn", {"Dzień", "Typ Ćwieczenia"}),
+					  #"Zmieniono nazwy kolumn 1" = Table.RenameColumns(#"Wybierz kolumny", {{"Typ Ćwieczenia", "Typ Ćwiczenia"}}),
+					  #"Dołączone zapytanie" = Table.Combine({#"Zmieniono nazwy kolumn 1", #"małe ćwiczenia_daty", ogólne_daty, sztanga_daty}),
+					  #"Posortowano wiersze" = Table.Sort(#"Dołączone zapytanie", {{"Dzień", Order.Ascending}})
+					in
+					  #"Posortowano wiersze"
+
+		annotation PBI_ResultType = Table
+
+	table waga
+		lineageTag: 04d656f8-9129-471d-8dc4-0804f9a8d02f
+
+		column Dzień
+			dataType: dateTime
+			formatString: dd.mm.yyyy
+			lineageTag: 961d4efb-817a-4ffb-8d0d-d8669120a5ca
+			summarizeBy: none
+			sourceColumn: Dzień
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Godzina
+			dataType: dateTime
+			formatString: Long Time
+			lineageTag: 1c15fe90-b973-41df-8ebb-576a9286c9f4
+			summarizeBy: none
+			sourceColumn: Godzina
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Time
+
+		column 'Waga (kg)'
+			dataType: double
+			lineageTag: e7b68bd0-c1f5-46f2-869e-5fba8840aacb
+			summarizeBy: none
+			sourceColumn: Waga (kg)
+
+			annotation SummarizationSetBy = User
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Obwód w pasie'
+			dataType: int64
+			formatString: 0
+			lineageTag: f26acf28-f147-40fd-9898-f68b929cbb33
+			summarizeBy: none
+			sourceColumn: Obwód w pasie
+
+			annotation SummarizationSetBy = User
+
+		partition waga = m
+			mode: import
+			queryGroup: 'Base Tables'
+			source =
+					let
+					  Źródło = Excel.Workbook(File.Contents("C:\Users\dawid\Desktop\KDS Contest\004 Tracking Fitness.xlsx"), null, true),
+					  #"Nawigacja 1" = Źródło{[Item = "waga", Kind = "Table"]}[Data],
+					  #"Zmieniono typ kolumny" = Table.TransformColumnTypes(#"Nawigacja 1", {{"Dzień", type date}, {"Godzina", type datetime}, {"Waga (kg)", type number}, {"Obwód w pasie", Int64.Type}}, "pl"),
+					  #"Wyodrębniony czas" = Table.TransformColumns(#"Zmieniono typ kolumny", {{"Godzina", each DateTime.Time(_), type nullable time}})
+					in
+					  #"Wyodrębniony czas"
+
+		annotation PBI_ResultType = Table
+

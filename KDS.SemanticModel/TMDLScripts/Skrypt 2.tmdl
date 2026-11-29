@@ -1,0 +1,30 @@
+createOrReplace
+
+	ref table 'Folder na miary'
+
+		measure 'Karta Bieżnia' =
+				
+				VAR Ostatnia  = [Aktywne Dni]
+				VAR Sesje     = [Obwód]
+				VAR MaxCzas   = [Waga]
+				VAR MaxKroki  = [Obwód]
+				
+				-- Tu wklej swoją ikonę SVG (zostaw "" żeby lewa strona była pusta)
+				VAR Ikona = ""
+				
+				VAR Wiersz    = "display:flex;flex-direction:column;gap:2px;"
+				VAR Etykieta  = "font-size:12px;color:rgba(255,255,255,0.8);"
+				VAR Wartosc   = "font-size:20px;font-weight:600;color:#FFFFFF;"
+				
+				RETURN
+				"<div style='box-sizing:border-box;width:400px;height:300px;display:flex;font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#14B8A6 0%,#0F766E 100%);border-radius:12px;overflow:hidden;'>
+				   <div style='width:50%;display:flex;align-items:center;justify-content:center;'>" & Ikona & "</div>
+				   <div style='width:50%;padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;'>
+				       <div style='" & Wiersz & "'><span style='" & Etykieta & "'>Ostatnia aktywność</span><span style='" & Wartosc & "'>" & FORMAT ( Ostatnia, "dd.mm.yyyy" ) & "</span></div>
+				       <div style='" & Wiersz & "'><span style='" & Etykieta & "'>Liczba sesji</span><span style='" & Wartosc & "'>" & Sesje & "</span></div>
+				       <div style='" & Wiersz & "'><span style='" & Etykieta & "'>Max czas</span><span style='" & Wartosc & "'>" & MaxCzas & " min</span></div>
+				       <div style='" & Wiersz & "'><span style='" & Etykieta & "'>Max kroków</span><span style='" & Wartosc & "'>" & FORMAT ( MaxKroki, "#,0" ) & "</span></div>
+				   </div>
+				 </div>"
+			lineageTag: a6c08a4d-7bd2-4cce-a0d6-f488386dacc6
+

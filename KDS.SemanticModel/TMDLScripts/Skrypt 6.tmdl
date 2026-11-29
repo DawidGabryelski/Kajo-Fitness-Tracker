@@ -1,0 +1,13 @@
+createOrReplace
+
+	ref table 'Folder na miary'
+
+		measure 'Suma Aktywności Sztanga%' =
+				
+				VAR SumaSztanga = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Sztanga] <> 0))
+				VAR SumaTreningow = [Suma treningów]
+				RETURN
+				DIVIDE(SumaSztanga, SumaTreningow)
+			formatString: 0%;-0%;0%
+			lineageTag: a85d1f06-6062-45b0-91c7-05f1192475bf
+

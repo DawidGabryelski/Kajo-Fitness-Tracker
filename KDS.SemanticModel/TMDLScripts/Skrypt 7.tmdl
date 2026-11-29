@@ -1,0 +1,14 @@
+createOrReplace
+
+	ref table 'Folder na miary'
+
+		measure 'Suma Aktywności Ogólne%' = ```
+				
+				VAR SumaOgolne = COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Ogólne] <> 0))
+				VAR SumaTreningow = [Suma treningów]
+				RETURN
+				DIVIDE(SumaOgolne, SumaTreningow) 
+				```
+			formatString: 0%;-0%;0%
+			lineageTag: 31f947e8-a1ab-489e-9442-b3c17dbb2c8f
+

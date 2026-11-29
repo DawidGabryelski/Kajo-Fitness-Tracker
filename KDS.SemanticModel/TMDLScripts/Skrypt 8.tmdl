@@ -1,0 +1,13 @@
+createOrReplace
+
+	ref table 'Folder na miary'
+
+		measure 'Suma Aktywności Małe Ćwiczenia' =
+				
+				VAR SumaCwiczen =  COUNTROWS(FILTER('tabela aktywności', 'tabela aktywności'[Małe Ćwiczenia] <> 0))
+				VAR SumaTreningow = [Suma treningów]
+				RETURN
+				DIVIDE(SumaCwiczen,SumaTreningow)
+			formatString: 0%;-0%;0%
+			lineageTag: e7db0010-a7df-4c34-b063-b5d4a21228c0
+
