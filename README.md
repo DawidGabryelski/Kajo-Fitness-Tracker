@@ -75,3 +75,129 @@ Dane zostały zapisane ręcznie, więc przed analizą sprawdzono typy kolumn, wa
 | Pomiary wagi o różnych porach dnia (11 z 35 wykonano po 20:00) | Pozostawione, godzina zachowana w danych | Waga wieczorna bywa wyższa, więc godzina pozwala to uwzględnić przy interpretacji. |
 | Nieregularne pomiary wagi (najdłuższa luka 144 dni) | Bez interpolacji | Dane uzupełnione sztucznie sugerowałyby dokładność, której nie ma. |
 | Dane `bieznia` zaczynają się dopiero 31.07.2026 (11 sesji), a wpisy w `male cwiczenia` kończą się 11.05.2026 | Bez zmian | To ograniczenie zakresu danych, a nie błąd. Wpływa na to, jak ostrożnie można wnioskować o tych aktywnościach. |
+
+
+## 3. Model danych
+
+### 3.1 Struktura modelu
+
+Model składa się z kilku warstw. Dane źródłowe są oczyszczone w Power Query, na ich podstawie powstaje tabela aktywności i tabela ćwiczeń siłowych, a wszystko jest połączone wspólnym kalendarzem.
+
+| Tabela | Rola | Opis |
+|---|---|---|
+| `sztanga` | tabela faktów | ćwiczenia ze sztangą (serie, powtórzenia, ciężar, czas między seriami), jeden wiersz to jedno ćwiczenie w danym dniu |
+| `male cwiczenia` | tabela faktów | ćwiczenia z hantlami i masą ciała, ciężar podany na jedną rękę |
+| `bieżnia` | tabela faktów | jedna sesja: czas, tempo, liczba kroków |
+| `ogolne` | tabela faktów | ogólne aktywności z czasem trwania |
+| `waga` | tabela faktów | pomiary wagi i obwodu w pasie z godziną |
+| `tabela aktywności` | tabela pomocnicza | jeden wiersz na dzień aktywności, z kolumnami `Ogólne`, `Sztanga`, `Małe Ćwiczenia`, `Bieżnia` (1 oznacza, że dana aktywność wystąpiła) |
+| `SIŁOWE` | tabela pomocnicza | wspólna tabela ćwiczeń siłowych (dzień, ćwiczenie, powtórzenia, serie, ciężar, rodzaj) z kolumną obliczeniową `Tonaż` |
+| `daty` | wymiar | kalendarz wspólny dla całego modelu |
+| `Folder na miary` | tabela miar | przechowuje miary DAX |
+| `Miary Siłowe` | parametr pola | pozwala przełączać wykres między miarami: obciążenie, powtórzenia, serie, tonaż |
+
+**Tabela aktywności.** Powstała z dat i typów aktywności czterech źródeł (bieżnia, małe ćwiczenia, ogólne, sztanga). Dane połączono, usunięto duplikaty pary (dzień, typ aktywności), a następnie przestawiono typy w kolumny. Dzięki temu dzień z kilkoma ćwiczeniami liczy się jako jeden dzień aktywny. Tabela ma też kolumnę obliczeniową `Różnica do poprzedniej`, czyli liczbę dni od poprzedniej aktywności, używaną do analizy przerw. Waga nie jest w niej uwzględniona, bo pomiar nie jest aktywnością.
+
+**Tabela SIŁOWE.** Łączy ćwiczenia ze sztangą i ćwiczenia z hantlami oraz masą ciała w jedną strukturę, żeby porównywać je tymi samymi miarami. Kolumna `Tonaż` to iloczyn powtórzeń, serii i ciężaru.
+
+**Kalendarz.** Tabela `daty` została wygenerowana narzędziem Bravo (SQLBI) na podstawie ukrytego szablonu `DateAutoTemplate`. Zawiera rok, kwartał, miesiąc, dzień tygodnia, numer tygodnia oraz hierarchię `Calendar`. Pierwszym dniem tygodnia jest poniedziałek, a kultura modelu to `pl-PL`. Automatyczne tabele dat Power BI są wyłączone, więc model nie tworzy ukrytych kalendarzy dla każdej kolumny z datą.
+
+### 3.2 Relacje
+
+Każda tabela z datą jest połączona z kalendarzem relacją wiele do jednego, od kolumny `Dzień` do `daty[Date]`. Filtr przepływa z kalendarza do tabel faktów.
+
+```mermaid
+flowchart LR
+    sztanga --> daty
+    male["male cwiczenia"] --> daty
+    bieznia["bieżnia"] --> daty
+    ogolne --> daty
+    waga --> daty
+    aktywnosci["tabela aktywności"] --> daty
+    silowe["SIŁOWE"] --> daty
+    daty["daty (kalendarz)"]
+```
+
+| Z tabeli | Kolumna | Do tabeli | Kolumna |
+|---|---|---|---|
+| `sztanga` | `Dzień` | `daty` | `Date` |
+| `male cwiczenia` | `Dzień` | `daty` | `Date` |
+| `bieżnia` | `Dzień` | `daty` | `Date` |
+| `ogolne` | `Dzień` | `daty` | `Date` |
+| `waga` | `Dzień` | `daty` | `Date` |
+| `tabela aktywności` | `Dzień` | `daty` | `Date` |
+| `SIŁOWE` | `Dzień` | `daty` | `Date` |
+
+Między tabelami faktów nie ma żadnych relacji. Łączy je wyłącznie wspólny kalendarz.
+
+### 3.3 Decyzje projektowe
+
+- **Jeden wspólny kalendarz zamiast osobnych dla każdej tabeli.** Jeden filtr daty działa na wszystkie źródła naraz. Tygodnie i miesiące bez aktywności pochodzą z kalendarza, więc zera są widoczne, a nie znikają z wykresów. Przy nieregularnych danych to warunek poprawnej średniej i oceny regularności.
+- **Osobna tabela aktywności.** Dni aktywne trzeba liczyć ze wszystkich źródeł jednocześnie, a w tabelach faktów jeden dzień ma wiele wierszy. Tabela z jednym wierszem na dzień eliminuje podwójne liczenie i upraszcza miary regularności.
+- **Waga poza tabelą aktywności.** Pomiar wagi nie jest treningiem, więc nie powinien wpływać na wskaźniki regularności. Waga korzysta z kalendarza tak samo jak pozostałe tabele.
+- **Wspólna tabela `SIŁOWE`.** Pozwala policzyć tonaż i przełączać wykresy między miarami jednym parametrem pola, bez powielania wizualizacji dla sztangi i hantli.
+- **Kolumna `Różnica do poprzedniej` w tabeli aktywności.** Przerwy między aktywnościami są policzone raz i można je wykorzystać w kilku wizualizacjach, np. najdłuższa przerwa.
+
+### 3.4 Ograniczenia modelu
+
+- Tabele faktów mają różną ziarnistość (sztanga: wiele wierszy dziennie, bieżnia: jedna sesja), dlatego nie należy sumować liczby wierszy między tabelami. Do porównań i do liczenia dni aktywnych służy tabela aktywności.
+- Ciężar ćwiczeń z hantlami jest podany na jedną rękę. 
+- Model nie zawiera osobnych wymiarów ćwiczeń ani typów aktywności. Przy tej liczbie danych wystarczają kolumny tekstowe w tabelach faktów.
+
+## 4. Raport
+
+### 4.1 Statystyka Ogólna  
+
+Pierwsza strona zawiera ogólne informacje o aktywnościach fizycznych. 
+
+-- **1 Karta KPI** -  Pierwsza do lewej zawiera miesięczną średnią treningów oraz liczbę treningów wykonaną w ciągu ostatnich 30 dni.
+
+-- **2 Karta KPI** - Środkowa zawiera szacowany średni i maksymalny 1RM, czyli KPI który pokazuje ile maksymalnie, jednorazowo jest w stanie podnieść jedna osoba. Wynik określono na podstawie najczęściej występującego ćwiczenia, czyli Bar Sumo Deadlift.
+
+-- **3 Karta KPI** - Karta po prawej zawiera WHtR (Waist-to-Height Ratio), czyli wskaźnik stosunku obwodu talii do wzrostu, używany do oceny otyłości brzusznej i ryzyka chorób kardio metabolicznych. Oblicza się go dzieląc obwód talii (w cm) przez wzrost (w cm). Zasada mówi że wynik powyżej 0,50 oznacza podwyższone ryzyko chorób / otyłość. Stąd też stały próg 0,50 oraz wynik liczony na podstawie ostatniego pomiaru.
+
+-- **Wykres liniowy** - Zawiera dane na temat pomiarów wagi i obwodu na przestrzeni czasu z zaznaczą liniami stałymi przerwą trwającą ponad dwa miesiące. 
+
+-- **Tabela / Kalendarz** - Zawiera daty wszystkich aktywności w jednym miejscu.
+
+-- **Karty Aktywności** - Na dole strony znajdują się karty aktywności, które zawierają dodatkowe informacje takie jak ostatnia data wykonania danej aktywności czy maksymalne osiągi.
+
+<img width="1378" height="732" alt="Strona1" src="https://github.com/user-attachments/assets/d9ef51fd-9f4a-41f4-b27d-668ac8f9fdc6" />
+(Według stanu na 29.11.2026 r.)
+
+### 4.2 Aktywność Siłowa 
+
+Druga strona skupia się na dominującej aktywności czyli Siłowej (Tabele Sztanga oraz Małe Ćwiczenia).
+
+-- **Slicer**  - Slicer dotyczy wyłącznie wykresu liniowego i zawiera wszystkie ćwiczenia siłowe, czyli takie dla których istnieje kolumna Waga[kg].
+
+-- **Parametr Pola** - Zawiera on miary sumy dla powtórzeń, serii, wagi oraz tonażu. Ta ostatnia to iloraz trzech poprzednich który pozwala kontrolować postęp w treningu. Tonaż dla małych ćwiczeń był wykonywany tak samo jak dla sztangi tj. nie był liczony razy dwa w przypadku hantli.
+
+-- **Wykres Liniowy** - Zawiera miary z parameteru pola opisanego powyżej. 
+
+-- **Wykres Kolumnowy** - Top 5 najczęściej wykonywanych ćwiczeń.
+
+-- **Wykres Słupkowy** - Zawiera zestawienie jednego średniego i maksymalnego RM policzonego dla wszystkich ćwiczeń dla których istnieje waga.
+
+<img width="1372" height="731" alt="Strona2" src="https://github.com/user-attachments/assets/4f429105-b780-49aa-8a80-7d415e7418cd" />
+(Według stanu na 29.11.2026 r.)
+
+### 4.3 Regularność
+
+Ostatnia strona zawiera informacje na temat częstotliwości ćwiczeń i aktywności.
+
+-- **1 karta KPI** - Zawiera informacje o średniej i maksymalnej przerwie między jakąkolwiek aktywnością.
+
+-- **2 Karta KPI** - Zawiera informacje o ostatniej odnotowanej aktywności i dniach od ostatniego treningu.
+
+-- **Wykres Liniowy/Krokowy** - Skumulowana liczba aktywności w danym miesiącu.
+
+-- **Wykres Kolumnowy** - Pokazuje w których dniach najczęściej podejmowana jest aktywność.
+
+-- **Wykres Słupkowy 100%** - Udział aktywności na tle wszystkich.
+
+<img width="1379" height="734" alt="Strona3" src="https://github.com/user-attachments/assets/f319add3-396d-455b-bd03-c7518fef5a31" />
+
+
+# Wnioski i Rekomendacje
+
