@@ -199,5 +199,49 @@ Ostatnia strona zawiera informacje na temat częstotliwości ćwiczeń i aktywno
 <img width="1379" height="734" alt="Strona3" src="https://github.com/user-attachments/assets/f319add3-396d-455b-bd03-c7518fef5a31" />
 
 
-# Wnioski i Rekomendacje
+# 5 Wnioski i Rekomendacje
 
+## 5. Wnioski i rekomendacje
+
+Liczby poniżej pochodzą z danych po oczyszczeniu (sekcja 2) i są liczone na dzień 29.11.2026. Ostatnia zapisana aktywność to 12.11.2026. Numery w nawiasach odsyłają do kart KPI w dashboardzie: (1) aktywne dni, (2) szacowany 1RM, (3) WHtR.
+
+### 5.1 Wnioski
+
+**1. Siła wyraźnie wzrosła w ciągu roku (KPI 2).**
+Szacowany 1RM w martwym ciągu sumo ze sztangą wzrósł z ok. 62 kg w III kwartale 2025 do rekordu 110,5 kg z 31.07.2026. Wyciskanie sztangi leżąc: z ok. 63 kg do 80 kg w III kwartale 2026. Ostatnie sesje (listopad 2026) dają ok. 99 kg w martwym ciągu, czyli ok. 11% poniżej rekordu.
+
+**2. Regularność jest umiarkowana i nierówna (KPI 1).**
+W danych jest 133 dni aktywne w okresie od 1.04.2025 do 12.11.2026, co daje średnio 6,65 dnia w miesiącu (miesiące bez aktywności wliczone). Mediana przerwy między aktywnościami to 3 dni, ale 16 z 132 przerw przekroczyło 7 dni, 6 przekroczyło 14 dni, a najdłuższa trwała 44 dni (23.05.2025 do 6.07.2025). We wrześniu 2026 jest tylko 1 dzień aktywny, a od 12.11.2026 do dziś minęło 17 dni bez zapisanej aktywności. Liczba dni aktywnych w kolejnych kwartałach to 30 (IV 2025), 24, 21, 20 i 13 (IV 2026, do 12.11), więc spadek po rekordowym IV kwartale 2025 jest łagodny, a wyraźne są pojedyncze dołki.
+
+**3. Przerwy widać w wynikach.**
+Po 54 dniach bez martwego ciągu sumo (18.08 do 11.10.2026) Kajo wrócił od 45 kg i w ciągu czterech tygodni doszedł do 80 kg, podczas gdy 4.08.2026 podnosił 91 kg. Podobnie w podciąganiu: 7 powtórzeń w serii na przełomie 2025 i 2026, a po przerwie w kwietniu i maju 2026 tylko 4-5. W kwietniu 2026, w miesiącu z 5 dniami aktywnymi, szacowany 1RM w martwym ciągu spadł do 80 kg, z 104 kg w marcu. To obserwacje, a nie dowód zależności, bo danych jest niewiele.
+
+**4. Wzrost siły nie przełożył się na obniżenie obwodu w pasie (KPI 3).**
+Obwód w pasie spadł z 103 cm (wrzesień 2024) do 92 cm w lutym 2026, ale od listopada 2025 waha się w przedziale 92-97 cm. Ostatni pomiar (10.11.2026) to 96 cm przy wzroście 181 cm, czyli WHtR 0,53. Wskaźnik nigdy nie zszedł poniżej progu 0,50 (najniżej 0,51). Waga w tym czasie mieściła się w przedziale 73,8-78,2 kg. Z danych nie da się ustalić, dlaczego tak jest, bo nie ma w nich informacji o żywieniu ani śnie.
+
+**5. Trening jest skoncentrowany na sztandze, a pozostałe aktywności zanikają.**
+Sztanga to 47% zapisanych aktywności (liczonych jako dzień i typ), ogólne 27%, małe ćwiczenia 19%, bieżnia 8%. Wpisy małych ćwiczeń kończą się 11.05.2026. Bieżnia pojawiła się 31.07.2026: 7 sesji w sierpniu, potem po jednej w miesiącu.
+
+### 5.2 Rekomendacje
+
+**1. Główna: ustalić stały rytm i pilnować długości przerw.**
+Cel: co najmniej 8 aktywnych dni w ciągu 30 dni (KPI 1), czyli ok. 2 treningi tygodniowo, wobec dzisiejszej średniej 6,65 dnia w miesiącu. Dodatkowa zasada: przerwa nie dłuższa niż 7 dni. W danych taką granicę przekroczyło 16 przerw, a każda długa przerwa kosztowała kilka tygodni odbudowy (wniosek 3). Pomaga stała pora i dni tygodnia zamiast planowania z dnia na dzień.
+
+**2. Po przerwie wracać stopniowo.**
+Dane pokazują, że po dłuższej przerwie Kajo i tak zaczyna od wyraźnie lżejszych obciążeń i odbudowuje wynik przez ok. 4 tygodnie. Warto zaplanować to świadomie: zacząć od ciężarów wyraźnie poniżej ostatniego poziomu roboczego i zwiększać je z tygodnia na tydzień, zamiast mierzyć się z rekordem od razu.
+
+**3. Obwód w pasie mierzyć regularnie i przyjąć cel.**
+Pomiar raz w tygodniu, rano, w tym samym dniu tygodnia i tą samą techniką (dziś pomiary są rzadkie, a 11 z 35 wykonano wieczorem, więc trudno je porównywać). Cel pośredni: powrót do 92 cm z lutego 2026. Cel docelowy: poniżej 90,5 cm (połowa wzrostu), czyli WHtR poniżej 0,50. Sam trening siłowy w analizowanym okresie nie obniżył talii, więc warto rozważyć też czynniki, których dane nie obejmują, np. żywienie. WHtR jest wskaźnikiem przesiewowym, a w razie wątpliwości warto skonsultować się z lekarzem lub dietetykiem.
+
+**4. Dodać do tygodnia jedną aktywność uzupełniającą.**
+Np. bieżnię raz w tygodniu albo powrót do ćwiczeń z hantlami. Dzięki temu rytm nie zależy wyłącznie od sztangi, a w tygodniach, w których sztanga odpada, nadal jest aktywny dzień.
+
+**5. Poprawić sposób zapisu danych.**
+Większość nieprawidłowości z sekcji 2 to błędy wpisywania. Pomogą: lista rozwijana z nazwami ćwiczeń, walidacja dat i zakresu powtórzeń (np. do 30), zapis czasu między seriami w sekundach oraz zapisywanie każdej serii osobno. Wtedy przyszłe analizy będą dokładniejsze, bo dziś nie widać wyniku pojedynczej serii.
+
+### 5.3 Ograniczenia wniosków
+
+- Dane prowadzone ręcznie i nieregularnie: 35 pomiarów wagi w ciągu 26 miesięcy (najdłuższa luka 144 dni), więc wnioski o ciele pokazują kierunek, a nie dokładny przebieg.
+- 1RM jest szacowany wzorem Epleya z serii roboczych, a nie mierzony próbą maksymalną.
+- Dane nie zawierają informacji o żywieniu, śnie ani samopoczuciu, więc nie da się wskazać przyczyn zmian, a jedynie je opisać.
+- Dla bieżni (11 sesji) i małych ćwiczeń (wpisy do 11.05.2026) liczba obserwacji jest zbyt mała na wnioski o trendach.
